@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { buildVenmoUrl } from "./tip-button";
-import { TIP_AMOUNTS } from "@/lib/fast-pass";
+import { TIP_AMOUNTS, TIP_MAX, tipAmountFrom } from "@/lib/fast-pass";
 
 // An optional "fast pass" tick box on the song form. Unticked by default and never remembered, so nobody gets
 // pushed into a tip. When ticked, the singer picks an amount, and sending the song also opens Venmo in a new tab
@@ -10,7 +10,7 @@ import { TIP_AMOUNTS } from "@/lib/fast-pass";
 export default function TipOption({ venmoHandle, knownName }: { venmoHandle: string; knownName?: string }) {
   const box = useRef<HTMLInputElement>(null);
   const [on, setOn] = useState(false);
-  const [amount, setAmount] = useState<number>(TIP_AMOUNTS[0]);
+  const [amount, setAmount] = useState<number | "other">(TIP_AMOUNTS[0]);
 
   useEffect(() => {
     const form = box.current?.form;
@@ -22,7 +22,7 @@ export default function TipOption({ venmoHandle, knownName }: { venmoHandle: str
       const data = new FormData(form);
       const name = String(data.get("stage_name") ?? knownName ?? "").trim();
       const song = String(data.get("song") ?? "").trim();
-      const amt = Number(data.get("tip_amount")) || TIP_AMOUNTS[0];
+      const amt = tipAmountFrom(data.get("tip_amount"), data.get("tip_custom"));
       window.open(buildVenmoUrl(venmoHandle, name || undefined, song || undefined, amt), "_blank", "noreferrer");
     };
     form.addEventListener("submit", onSubmit);
@@ -48,6 +48,7 @@ export default function TipOption({ venmoHandle, knownName }: { venmoHandle: str
         </span>
       </label>
       {on && (
+        <>
         <fieldset className="mt-3 flex gap-2 pl-8">
           <legend className="sr-only">Tip amount</legend>
           {TIP_AMOUNTS.map((a) => (
@@ -60,7 +61,34 @@ export default function TipOption({ venmoHandle, knownName }: { venmoHandle: str
               <input type="radio" name="tip_amount" value={a} checked={amount === a} onChange={() => setAmount(a)} className="sr-only" />${a}
             </label>
           ))}
+          <label
+            className={`flex-1 cursor-pointer rounded-md border py-2 text-center text-sm font-semibold transition ${
+              amount === "other" ? "border-amber-400 bg-amber-400 text-zinc-900" : "border-white/20 text-white hover:border-amber-300"
+            }`}
+          >
+            <input type="radio" name="tip_amount" value="other" checked={amount === "other"} onChange={() => setAmount("other")} className="sr-only" />
+            Other
+          </label>
         </fieldset>
+        {amount === "other" && (
+          <label className="mt-2 ml-8 flex items-center gap-2 rounded-md border border-white/20 bg-white/10 px-3 focus-within:ring-2 focus-within:ring-amber-400">
+            <span className="text-lg font-semibold text-amber-300">$</span>
+            <input
+              name="tip_custom"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={TIP_MAX}
+              step={1}
+              required
+              autoFocus
+              placeholder="Your amount"
+              aria-label="Tip amount in dollars"
+              className="w-full bg-transparent py-2 text-lg text-white placeholder:text-white/40 focus:outline-none"
+            />
+          </label>
+        )}
+        </>
       )}
     </div>
   );

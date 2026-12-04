@@ -16,7 +16,7 @@ import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
 import Footer, { VENMO } from "./footer";
 import TipOption from "./tip-option";
-import { TIP_AMOUNTS, fastPassNote } from "@/lib/fast-pass";
+import { fastPassNote, tipAmountFrom } from "@/lib/fast-pass";
 import LiveReel from "./live-reel";
 
 // Booking phone shown on the promo splash (override via env).
@@ -42,8 +42,7 @@ async function submit(formData: FormData) {
   const stage_name = String(formData.get("stage_name") ?? "").trim();
   const song = String(formData.get("song") ?? "").trim();
   const fastPass = formData.get("tip") === "on";
-  const tipAmount = Number(formData.get("tip_amount"));
-  const fastPassAmount = (TIP_AMOUNTS as readonly number[]).includes(tipAmount) ? tipAmount : TIP_AMOUNTS[0];
+  const fastPassAmount = tipAmountFrom(formData.get("tip_amount"), formData.get("tip_custom"));
 
   if (!stage_name || stage_name.length > 60) {
     redirect("/?error=name");

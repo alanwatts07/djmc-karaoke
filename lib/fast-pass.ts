@@ -3,6 +3,17 @@
 // The host dashboard shows a badge for any row whose note starts with "⚡ Fast pass".
 // It means they opened Venmo with that amount, not that they paid: check Venmo before bumping.
 export const TIP_AMOUNTS = [5, 10, 20] as const;
+export const TIP_MAX = 500;
+
+/** The tip amount from the form: a preset, or a whole-dollar "other" amount from 1 to TIP_MAX. Falls back to $5. */
+export function tipAmountFrom(choice: unknown, custom: unknown): number {
+  if (choice === "other") {
+    const n = Math.round(Number(custom));
+    return Number.isFinite(n) && n >= 1 && n <= TIP_MAX ? n : TIP_AMOUNTS[0];
+  }
+  const n = Number(choice);
+  return (TIP_AMOUNTS as readonly number[]).includes(n) ? n : TIP_AMOUNTS[0];
+}
 
 export const fastPassNote = (amount: number) =>
   `⚡ Fast pass $${amount}: ticked the tip box. Check Venmo before bumping.`;
