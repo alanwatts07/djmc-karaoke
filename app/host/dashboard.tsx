@@ -21,6 +21,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Singer, SingerStatus } from "@/lib/supabase";
+import { isFastPass } from "@/lib/fast-pass";
 
 const POLL_MS = 4000;
 
@@ -705,6 +706,14 @@ function SortableRow({
         <span className="text-xs italic text-zinc-500 truncate flex-1 min-w-0">
           {singer.song}
         </span>
+        {isFastPass(singer.notes) && (
+          <span
+            className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
+            title="Ticked the tip box when signing up. Check Venmo before bumping."
+          >
+            ⚡ Fast pass
+          </span>
+        )}
         <span
           className={`shrink-0 ${d.badge} rounded ${STATUS_COLORS[singer.status]}`}
         >
@@ -757,9 +766,19 @@ function SortableRow({
                 {singer.song}
               </p>
             </div>
-            <span className={`${d.badge} rounded ${STATUS_COLORS[singer.status]}`}>
-              {STATUS_LABEL[singer.status]}
-            </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {isFastPass(singer.notes) && (
+                <span
+                  className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
+                  title="Ticked the tip box when signing up. Check Venmo before bumping."
+                >
+                  ⚡ Fast pass
+                </span>
+              )}
+              <span className={`${d.badge} rounded ${STATUS_COLORS[singer.status]}`}>
+                {STATUS_LABEL[singer.status]}
+              </span>
+            </div>
           </div>
 
           <div className={`${d.actionsMargin} flex flex-wrap ${d.actionsGap}`}>
