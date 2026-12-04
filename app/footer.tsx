@@ -89,25 +89,6 @@ export default function Footer({
         </a>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-1">
-        <a
-          href={`https://instagram.com/${INSTAGRAM}`}
-          target="_blank"
-          rel="noreferrer"
-          className="underline hover:text-white"
-        >
-          @{INSTAGRAM}
-        </a>
-        <a
-          href={`https://${WEBSITE}`}
-          target="_blank"
-          rel="noreferrer"
-          className="underline hover:text-white"
-        >
-          {WEBSITE}
-        </a>
-      </div>
-
       {/* Builder credit: who made this software, and where to get your own. */}
       <a
         href={BUILDER_URL}
@@ -138,6 +119,35 @@ export default function Footer({
       <p className="text-[11px] text-white/40">
         Custom software for bars, venues and local businesses.
       </p>
+
+      {/* DJ MC's own links, last and low-key: small outline pills, not big buttons. */}
+      <div className="flex flex-wrap justify-center gap-2 pt-3">
+        <a
+          href={`https://instagram.com/${INSTAGRAM}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-white/70 no-underline transition hover:border-white/40 hover:text-white"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth={2}>
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="0.5" className="fill-current" />
+          </svg>
+          @{INSTAGRAM}
+        </a>
+        <a
+          href={`https://${WEBSITE}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-white/70 no-underline transition hover:border-white/40 hover:text-white"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth={2}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          {WEBSITE}
+        </a>
+      </div>
     </footer>
   );
 }
