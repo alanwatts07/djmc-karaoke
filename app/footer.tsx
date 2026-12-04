@@ -17,6 +17,9 @@ const BOOKING_URL =
 const RADIO_URL =
   process.env.NEXT_PUBLIC_RADIO_URL ?? `https://${WEBSITE}`;
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
+// Where the "built by" credit at the very bottom points.
+const BUILDER_URL =
+  process.env.NEXT_PUBLIC_BUILDER_URL ?? "https://webbymatt.com/work#tools";
 // Optional Spotify artist link. Shown under the tip button so open-mic crowds
 // scanning the QR can find DJ MC's music. Hidden entirely when unset.
 const SPOTIFY_URL = process.env.NEXT_PUBLIC_SPOTIFY_URL;
@@ -105,14 +108,35 @@ export default function Footer({
         </a>
       </div>
 
-      <p className="text-white/40 italic">
-        Custom karaoke software by {DJ_NAME}.{" "}
-        <a
-          href={`https://${WEBSITE}`}
-          className="underline hover:text-white/60"
-        >
-          Need something built?
-        </a>
+      {/* Builder credit: who made this software, and where to get your own. */}
+      <a
+        href={BUILDER_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="group mt-6! flex items-center gap-3 rounded-2xl border border-violet-400/25 bg-[#0c0919] px-4 py-3 text-left no-underline transition hover:border-violet-300/60"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/webbymatt-mark.svg"
+          alt=""
+          width={44}
+          height={44}
+          className="h-11 w-11 shrink-0"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] text-white/50">
+            This karaoke app was built by
+          </span>
+          <span className="block text-base font-semibold leading-tight text-white">
+            Web <span className="font-serif font-normal italic text-violet-300">by</span> Matt
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full bg-violet-600 px-3.5 py-2 text-[13px] font-semibold text-white transition group-hover:bg-violet-500">
+          Get one built →
+        </span>
+      </a>
+      <p className="text-[11px] text-white/40">
+        Custom software for bars, venues and local businesses.
       </p>
     </footer>
   );
