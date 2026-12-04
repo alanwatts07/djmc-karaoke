@@ -21,7 +21,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Singer, SingerStatus } from "@/lib/supabase";
-import { isFastPass } from "@/lib/fast-pass";
+import { fastPassAmount, isFastPass } from "@/lib/fast-pass";
 
 const POLL_MS = 4000;
 
@@ -709,9 +709,9 @@ function SortableRow({
         {isFastPass(singer.notes) && (
           <span
             className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
-            title="Ticked the tip box when signing up. Check Venmo before bumping."
+            title="Ticked the tip box and opened Venmo when signing up. Check Venmo before bumping."
           >
-            ⚡ Fast pass
+            ⚡ Fast pass{fastPassAmount(singer.notes) ? ` $${fastPassAmount(singer.notes)}` : ""}
           </span>
         )}
         <span
@@ -770,9 +770,9 @@ function SortableRow({
               {isFastPass(singer.notes) && (
                 <span
                   className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
-                  title="Ticked the tip box when signing up. Check Venmo before bumping."
+                  title="Ticked the tip box and opened Venmo when signing up. Check Venmo before bumping."
                 >
-                  ⚡ Fast pass
+                  ⚡ Fast pass{fastPassAmount(singer.notes) ? ` $${fastPassAmount(singer.notes)}` : ""}
                 </span>
               )}
               <span className={`${d.badge} rounded ${STATUS_COLORS[singer.status]}`}>

@@ -6,17 +6,16 @@ export function buildVenmoUrl(
   handle: string,
   singerName?: string,
   song?: string,
+  amount?: number,
 ): string {
   // Memo carries name (and song, when tipping for a specific one) so the host
   // can match the Venmo payment to the right queue row.
   const note = ["Karaoke tip", singerName, song].filter(Boolean).join(" — ");
-  const params = new URLSearchParams({
-    txn: "pay",
-    audience: "public",
-    recipients: handle,
-    note,
-  });
-  return `https://venmo.com/?${params.toString()}`;
+  // Venmo's documented payment-link format puts the recipient in the path: venmo.com/<handle>?txn=pay&amount=…
+  // The old form (venmo.com/?recipients=…) opened the app's pay screen without a usable amount field.
+  const params = new URLSearchParams({ txn: "pay", audience: "public", note });
+  if (amount && amount > 0) params.set("amount", amount.toFixed(2));
+  return `https://venmo.com/${encodeURIComponent(handle)}?${params.toString()}`;
 }
 
 export default function TipButton({
