@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import QRCode from "qrcode";
 
 // Sign-up poster for the bar: a big QR code to the sign-up page, and the address in huge letters for anyone
 // who can't or won't scan. Letter size portrait (8.5×11 at 150 dpi) so it prints cleanly.
@@ -14,17 +13,9 @@ const SIZE = { width: 1275, height: 1650 };
 const PINK = "#f0abfc";
 const GOLD = "#f5b642";
 
-/** The QR code as an SVG data URI: black modules on white, with a quiet zone so phones read it easily. */
-function qrSvg(text: string): string {
-  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
-  const n = qr.modules.size;
-  const pad = 2;
-  let path = "";
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) if (qr.modules.get(y, x)) path += `M${x + pad} ${y + pad}h1v1h-1z`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + pad * 2} ${n + pad * 2}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#0a0510"/></svg>`;
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-}
+// Matt's neon QR code with the DJ MC logo in the middle (decodes to https://kara.mattcorwin.dev). If the sign-up
+// address ever changes, this image has to be remade: it does not follow NEXT_PUBLIC_SIGNUP_URL.
+const QR_FILE = "app/api/poster-image/qr-neon.png";
 
 const STEPS: [string, string][] = [
   ["1", "Scan or type the address"],
@@ -34,7 +25,7 @@ const STEPS: [string, string][] = [
 
 export async function GET() {
   const logo = `data:image/png;base64,${(await readFile(join(process.cwd(), "public/djmc-logo.png"))).toString("base64")}`;
-  const qr = qrSvg(`https://${SIGNUP}`);
+  const qr = `data:image/png;base64,${(await readFile(join(process.cwd(), QR_FILE))).toString("base64")}`;
   const font = (w: number) => readFile(join(process.cwd(), `app/api/poster-image/fonts/inter-latin-${w}-normal.woff`));
   const [w500, w700, w900] = await Promise.all([font(500), font(700), font(900)]);
 
@@ -70,14 +61,15 @@ export async function GET() {
           style={{
             display: "flex",
             marginTop: 40,
-            padding: 22,
+            padding: 10,
             borderRadius: 40,
-            background: "white",
+            background: "#1c1a33",
+            border: "4px solid rgba(240,171,252,0.55)",
             boxShadow: "0 0 90px rgba(240,171,252,0.45)",
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} width={660} height={660} alt="" />
+          <img src={qr} width={660} height={660} alt="" style={{ borderRadius: 30 }} />
         </div>
 
         <div style={{ display: "flex", marginTop: 40, fontSize: 34, color: PINK }}>Can&apos;t scan? Type this in your browser:</div>
