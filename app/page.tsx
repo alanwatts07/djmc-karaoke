@@ -403,11 +403,21 @@ export default async function Home({
         <h1 className="text-4xl font-bold tracking-tight text-center mb-2">
           {knownName ? `Hey, ${knownName}` : "Get on the mic"}
         </h1>
-        <p className="text-center text-purple-200 mb-8">
+        <p className={`text-center text-purple-200 ${knownName ? "mb-3" : "mb-8"}`}>
           {knownName
             ? "Queue up another song."
             : "Drop your name and song. We'll call you up."}
         </p>
+        {knownName && (
+          <div className="mb-8 text-center">
+            <Link
+              href="/?rename=1"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium text-white no-underline hover:bg-white/20"
+            >
+              ✏️ Duet or different name?
+            </Link>
+          </div>
+        )}
 
         <form action={submit} className="space-y-4">
           {knownName ? (
@@ -453,15 +463,6 @@ export default async function Home({
 
           <SubmitButton />
         </form>
-
-        {knownName && (
-          <p className="text-center text-xs text-purple-300/70 mt-4">
-            Singing a duet, or not {knownName}?{" "}
-            <Link href="/?rename=1" className="underline">
-              Use a different name
-            </Link>
-          </p>
-        )}
 
         <p className="text-center text-xs text-purple-300/70 mt-8">
           Tips appreciated, never required.
