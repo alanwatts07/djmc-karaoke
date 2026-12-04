@@ -10,12 +10,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { id, song } = (await req.json().catch(() => ({}))) as {
+  const { id, song, stage_name } = (await req.json().catch(() => ({}))) as {
     id?: string;
     song?: string;
+    // Optional: the name shown for this one song, e.g. "Matt & Sarah" for a duet.
+    stage_name?: string;
   };
   const songText = (song ?? "").trim();
+  const nameText = stage_name === undefined ? undefined : stage_name.trim();
   if (!id || !songText || songText.length > 120) {
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
+  if (nameText !== undefined && (!nameText || nameText.length > 60)) {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
@@ -34,7 +40,7 @@ export async function POST(req: Request) {
 
   const { error } = await db
     .from("singers")
-    .update({ song: songText })
+    .update(nameText !== undefined ? { song: songText, stage_name: nameText } : { song: songText })
     .eq("id", id);
   if (error) {
     console.error("singer edit failed", error);

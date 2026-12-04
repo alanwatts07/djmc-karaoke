@@ -55,6 +55,7 @@ function formatNightLabel(n: PublicNight): string {
 
 function SetlistRow({
   song,
+  mainName,
   onEdit,
   onDelete,
   onEnterEdit,
@@ -62,7 +63,9 @@ function SetlistRow({
   readOnly,
 }: {
   song: PublicSinger;
-  onEdit: (newSong: string) => Promise<void>;
+  // The singer's usual name; a song sung under a different one (a duet) shows its name on the row.
+  mainName?: string;
+  onEdit: (newSong: string, newName: string) => Promise<void>;
   onDelete: () => Promise<void>;
   onEnterEdit: () => void;
   onLeaveEdit: () => void;
@@ -74,27 +77,31 @@ function SetlistRow({
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(song.song);
+  const [nameDraft, setNameDraft] = useState(song.stage_name);
   const [busy, setBusy] = useState(false);
 
   function startEdit() {
     setDraft(song.song);
+    setNameDraft(song.stage_name);
     setEditing(true);
     onEnterEdit();
   }
   function cancelEdit() {
     setDraft(song.song);
+    setNameDraft(song.stage_name);
     setEditing(false);
     onLeaveEdit();
   }
   async function saveEdit() {
     const next = draft.trim();
-    if (!next || next === song.song) {
+    const nextName = nameDraft.trim();
+    if (!next || !nextName || (next === song.song && nextName === song.stage_name)) {
       cancelEdit();
       return;
     }
     setBusy(true);
     try {
-      await onEdit(next);
+      await onEdit(next, nextName);
       setEditing(false);
       onLeaveEdit();
     } finally {
@@ -116,6 +123,23 @@ function SetlistRow({
   if (editing) {
     return (
       <li className="rounded-lg bg-black/40 ring-1 ring-white/20 p-3 space-y-2">
+        <label className="block text-[11px] uppercase tracking-wider text-white/50">
+          Name for this song
+          <input
+            value={nameDraft}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") saveEdit();
+              if (e.key === "Escape") cancelEdit();
+            }}
+            maxLength={60}
+            disabled={busy}
+            placeholder="e.g. Matt & Sarah"
+            className="mt-1 w-full rounded bg-black/50 border border-white/20 px-3 py-2 text-sm normal-case tracking-normal font-semibold text-white focus:outline-none focus:border-white/60"
+          />
+        </label>
+        <p className="text-[11px] text-white/45 -mt-1">Singing with someone? Put both names here.</p>
+        <span className="block text-[11px] uppercase tracking-wider text-white/50">Song</span>
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -131,7 +155,7 @@ function SetlistRow({
         <div className="flex gap-2 text-xs">
           <button
             onClick={saveEdit}
-            disabled={busy || !draft.trim()}
+            disabled={busy || !draft.trim() || !nameDraft.trim()}
             className="flex-1 rounded bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 py-1.5 font-medium"
           >
             {busy ? "Saving…" : "Save"}
@@ -182,7 +206,12 @@ function SetlistRow({
       >
         {marker}
       </span>
-      <span className="flex-1 truncate italic">{song.song}</span>
+      <span className="flex-1 min-w-0">
+        <span className="block truncate italic">{song.song}</span>
+        {mainName && song.stage_name !== mainName && (
+          <span className="block truncate text-xs not-italic text-white/60">as {song.stage_name}</span>
+        )}
+      </span>
       {isSinging && (
         <span className="shrink-0 text-xs uppercase tracking-wider text-white/80">
           Now
@@ -269,11 +298,11 @@ export default function SongsView({
     };
   }, []);
 
-  async function editSong(id: string, song: string) {
+  async function editSong(id: string, song: string, stage_name: string) {
     const res = await fetch("/api/me/edit", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, song }),
+      body: JSON.stringify({ id, song, stage_name }),
     });
     if (!res.ok) {
       alert("Couldn't update that song. It may already be locked in.");
@@ -316,6 +345,15 @@ export default function SongsView({
     songs.filter((s) => s.night_id).slice(-1)[0] ??
     songs[songs.length - 1];
   const name = hero?.stage_name ?? "";
+  // The name they use most. A duet sung under another name ("Matt & Sarah") is labelled on its own row.
+  const usualName = (() => {
+    const counts = new Map<string, number>();
+    for (const s of songs) counts.set(s.stage_name, (counts.get(s.stage_name) ?? 0) + 1);
+    let best = name;
+    let max = 0;
+    for (const [n, c] of counts) if (c > max) [best, max] = [n, c];
+    return best;
+  })();
 
   const activeDoneCount = activeSongs.filter((s) => s.status === "done").length;
   const activeUpcomingCount = activeSongs.length - activeDoneCount;
@@ -373,7 +411,8 @@ export default function SongsView({
                 <SetlistRow
                   key={s.id}
                   song={s}
-                  onEdit={(next) => editSong(s.id, next)}
+                  mainName={usualName}
+                  onEdit={(next, nextName) => editSong(s.id, next, nextName)}
                   onDelete={() => deleteSong(s.id)}
                   onEnterEdit={() => {
                     editingRef.current = true;
@@ -405,6 +444,7 @@ export default function SongsView({
                   <SetlistRow
                     key={s.id}
                     song={s}
+                    mainName={usualName}
                     onEdit={async () => {}}
                     onDelete={async () => {}}
                     onEnterEdit={() => {}}

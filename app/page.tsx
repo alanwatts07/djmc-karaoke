@@ -456,9 +456,9 @@ export default async function Home({
 
         {knownName && (
           <p className="text-center text-xs text-purple-300/70 mt-4">
-            Not {knownName}?{" "}
+            Singing a duet, or not {knownName}?{" "}
             <Link href="/?rename=1" className="underline">
-              use a different name
+              Use a different name
             </Link>
           </p>
         )}
