@@ -14,8 +14,6 @@ const WEBSITE = process.env.NEXT_PUBLIC_WEBSITE ?? "your-site.com";
 // is one. (Was a mailto: link, which misfires on phones with no mail app.)
 const BOOKING_URL =
   process.env.NEXT_PUBLIC_BOOKING_URL ?? `https://${WEBSITE}`;
-const RADIO_URL =
-  process.env.NEXT_PUBLIC_RADIO_URL ?? `https://${WEBSITE}`;
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
 // Where the "built by" credit at the very bottom points.
 const BUILDER_URL =
@@ -66,17 +64,6 @@ export default function Footer({
           </a>
         </div>
       )}
-
-      <div className="pt-1">
-        <a
-          href={RADIO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-5 py-2 transition no-underline"
-        >
-          🎧 Not karaoke? Request a track for the DJ
-        </a>
-      </div>
 
       <div className="pt-1">
         <a
