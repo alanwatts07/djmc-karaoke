@@ -14,7 +14,8 @@ import {
 } from "@/lib/schedule";
 import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
-import Footer from "./footer";
+import Footer, { VENMO } from "./footer";
+import TipOption from "./tip-option";
 import LiveReel from "./live-reel";
 
 // Booking phone shown on the promo splash (override via env).
@@ -440,6 +441,8 @@ export default async function Home({
             </p>
           )}
 
+          <TipOption venmoHandle={VENMO} knownName={knownName || undefined} />
+
           <SubmitButton />
         </form>
 
@@ -454,8 +457,6 @@ export default async function Home({
 
         <p className="text-center text-xs text-purple-300/70 mt-8">
           Tips appreciated, never required.
-          <br />
-          Drop a tip with your stage name in the memo to expedite your song.
         </p>
 
         <Footer
