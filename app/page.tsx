@@ -15,6 +15,7 @@ import {
 import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
 import Footer from "./footer";
+import LiveReel from "./live-reel";
 
 // Booking phone shown on the promo splash (override via env).
 const BOOKING_PHONE = process.env.NEXT_PUBLIC_BOOKING_PHONE ?? "(978) 801-1106";
@@ -297,20 +298,15 @@ export default async function Home({
             </div>
           </div>
 
-          {/* Live reel — placeholder until clips are added */}
+          {/* Live reel */}
           <div className="mb-8">
             <p className="text-xs uppercase tracking-[0.2em] text-fuchsia-300 text-center mb-3">
               Live reel
             </p>
-            <div className="aspect-video rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] flex flex-col items-center justify-center gap-2 text-center px-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 text-fuchsia-200 text-lg">
-                ▶
-              </div>
-              <p className="text-sm font-medium text-white/70">Clips coming soon</p>
-              <p className="max-w-[220px] text-[11px] text-white/40 leading-snug">
-                Nothing beats being there — catch a live show for the full vibe.
-              </p>
-            </div>
+            <LiveReel />
+            <p className="mt-3 text-center text-[11px] text-white/40">
+              A packed night. Nothing beats being there.
+            </p>
           </div>
 
           {/* Booking CTA */}
