@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Night } from "@/lib/supabase";
+import type { TipStats } from "@/lib/fast-pass";
 
 function formatDate(iso: string | null): string {
   if (!iso) return "—";
@@ -50,7 +51,13 @@ function localInputToIso(local: string): string | null {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
-export default function NightsTable({ initial }: { initial: Night[] }) {
+export default function NightsTable({
+  initial,
+  tips = {},
+}: {
+  initial: Night[];
+  tips?: Record<string, TipStats>;
+}) {
   const [nights, setNights] = useState<Night[]>(initial);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -170,6 +177,7 @@ export default function NightsTable({ initial }: { initial: Night[] }) {
               <th className="text-right px-3 py-2 font-medium">Sung</th>
               <th className="text-right px-3 py-2 font-medium">Duration</th>
               <th className="text-right px-3 py-2 font-medium">Min / singer</th>
+              <th className="text-right px-3 py-2 font-medium">Tips</th>
               <th className="px-3 py-2"></th>
             </tr>
           </thead>
@@ -225,6 +233,27 @@ export default function NightsTable({ initial }: { initial: Night[] }) {
                   <td className="text-right px-3 py-2">
                     {formatMins(n.mins_per_singer)}
                     {isFastest && <span className="ml-1">⚡</span>}
+                  </td>
+                  <td className="text-right px-3 py-2 whitespace-nowrap">
+                    {(() => {
+                      const t = tips[n.id];
+                      const total = t ? t.fastPassDollars + t.otherDollars : 0;
+                      return (
+                        <>
+                          <div className={total ? "text-amber-400 font-medium" : "text-zinc-500"}>
+                            {total ? `$${total}` : "—"}
+                          </div>
+                          {t && t.ticked > 0 && (
+                            <div
+                              className="text-[11px] text-zinc-500"
+                              title={`${t.ticked} ticked the fast-pass box ($${t.promised} chosen); you logged tips on ${t.tickedAndLogged}`}
+                            >
+                              ⚡ {t.tickedAndLogged}/{t.ticked} paid
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </td>
                   <td className="px-3 py-2 text-right">
                     <button

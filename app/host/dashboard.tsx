@@ -21,7 +21,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Singer, SingerStatus } from "@/lib/supabase";
-import { fastPassAmount, isFastPass } from "@/lib/fast-pass";
+import { fastPassAmount, isFastPass, tipStats } from "@/lib/fast-pass";
 
 const POLL_MS = 4000;
 
@@ -412,6 +412,19 @@ export default function HostDashboard({
           {counts.singing ?? 0} singing &middot;{" "}
           {counts.hold ?? 0} hold &middot;{" "}
           <span className="text-emerald-500">{counts.done ?? 0} done</span>
+          {(() => {
+            const t = tipStats(singers);
+            const total = t.fastPassDollars + t.otherDollars;
+            if (!t.ticked && !total) return null;
+            return (
+              <span
+                className="text-amber-400"
+                title="Tonight, on this screen: songs with the fast-pass box ticked, how many you've logged a tip for, and total tips logged"
+              >
+                {" "}&middot; ⚡ {t.tickedAndLogged}/{t.ticked} fast pass paid &middot; ${total} tips
+              </span>
+            );
+          })()}
         </p>
 
         {/* Row 3: action buttons — wrap freely */}

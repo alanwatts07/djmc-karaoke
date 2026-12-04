@@ -25,3 +25,33 @@ export const fastPassAmount = (notes: string | null | undefined) => {
   const m = notes?.match(/^⚡ Fast pass \$(\d+)/);
   return m ? Number(m[1]) : null;
 };
+
+export type TipStats = {
+  /** Songs where the singer ticked the fast-pass box. */
+  ticked: number;
+  /** Dollars they chose in the box (what they meant to tip, not what arrived). */
+  promised: number;
+  /** Ticked songs where the host has logged a tip with the dashboard's Tip button. */
+  tickedAndLogged: number;
+  /** Tips logged on ticked songs. */
+  fastPassDollars: number;
+  /** Tips logged on songs without the box ticked: cash, Venmo from the footer button, etc. */
+  otherDollars: number;
+};
+
+/** Tip figures for a set of queue rows. "Logged" means the host entered it with the Tip button. */
+export function tipStats(rows: { notes: string | null; tip_total: number }[]): TipStats {
+  const s: TipStats = { ticked: 0, promised: 0, tickedAndLogged: 0, fastPassDollars: 0, otherDollars: 0 };
+  for (const r of rows) {
+    const tip = r.tip_total ?? 0;
+    if (isFastPass(r.notes)) {
+      s.ticked++;
+      s.promised += fastPassAmount(r.notes) ?? 0;
+      s.fastPassDollars += tip;
+      if (tip > 0) s.tickedAndLogged++;
+    } else {
+      s.otherDollars += tip;
+    }
+  }
+  return s;
+}
