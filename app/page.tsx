@@ -17,7 +17,7 @@ import SubmitButton from "./submit-button";
 import Footer, { VENMO } from "./footer";
 import TipOption from "./tip-option";
 import { fastPassNote, tipAmountFrom } from "@/lib/fast-pass";
-import LiveReel from "./live-reel";
+// import LiveReel from "./live-reel"; // reel temporarily hidden — restore with the block below
 
 // Booking phone shown on the promo splash (override via env).
 const BOOKING_PHONE = process.env.NEXT_PUBLIC_BOOKING_PHONE ?? "(978) 801-1106";
@@ -310,16 +310,7 @@ export default async function Home({
             </div>
           </div>
 
-          {/* Live reel */}
-          <div className="mb-8">
-            <p className="text-xs uppercase tracking-[0.2em] text-fuchsia-300 text-center mb-3">
-              Live reel
-            </p>
-            <LiveReel />
-            <p className="mt-3 text-center text-[11px] text-white/40">
-              A packed night. Nothing beats being there.
-            </p>
-          </div>
+          {/* Live reel — temporarily hidden; restore <LiveReel /> when the clip's ready */}
 
           {/* Booking CTA */}
           <div className="mb-8 rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-center">
