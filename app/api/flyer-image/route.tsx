@@ -275,9 +275,9 @@ export async function GET() {
         <div
           style={{
             display: "flex",
-            gap: 40,
+            gap: 34,
             marginTop: "auto",
-            fontSize: 38,
+            fontSize: 32,
             fontWeight: 800,
             color: PINK,
           }}
