@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { Night } from "@/lib/supabase";
 import type { TipStats } from "@/lib/fast-pass";
+import NightTips from "./night-tips";
 
 function formatDate(iso: string | null): string {
   if (!iso) return "—";
@@ -60,6 +61,7 @@ export default function NightsTable({
 }) {
   const [nights, setNights] = useState<Night[]>(initial);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [tipsOpenId, setTipsOpenId] = useState<string | null>(null);
 
   // Records — only meaningful with multiple nights.
   const recordBiggest = nights.reduce<Night | null>(
@@ -202,68 +204,79 @@ export default function NightsTable({
                 );
               }
 
+              const tipsOpen = tipsOpenId === n.id;
               return (
-                <tr
-                  key={n.id}
-                  className="border-t border-zinc-800 hover:bg-zinc-900/50"
-                >
-                  <td className="px-3 py-2">
-                    <div className="font-medium">
-                      {n.name ?? formatDate(n.ended_at)}
-                      {needsBackfill && (
-                        <span className="ml-2 text-xs text-amber-400">
-                          ⚠ missing times
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-zinc-500 mt-0.5">
-                      {formatTimeRange(n.started_at, n.ended_at)}
-                    </div>
-                  </td>
-                  <td className="text-right px-3 py-2">
-                    {n.total_signups}
-                    {isBiggest && <span className="ml-1">⭐</span>}
-                  </td>
-                  <td className="text-right px-3 py-2 text-zinc-400">
-                    {n.total_sung}
-                  </td>
-                  <td className="text-right px-3 py-2 text-zinc-400">
-                    {formatDuration(n.duration_seconds)}
-                  </td>
-                  <td className="text-right px-3 py-2">
-                    {formatMins(n.mins_per_singer)}
-                    {isFastest && <span className="ml-1">⚡</span>}
-                  </td>
-                  <td className="text-right px-3 py-2 whitespace-nowrap">
-                    {(() => {
-                      const t = tips[n.id];
-                      const total = t ? t.fastPassDollars + t.otherDollars : 0;
-                      return (
-                        <>
-                          <div className={total ? "text-amber-400 font-medium" : "text-zinc-500"}>
-                            {total ? `$${total}` : "—"}
-                          </div>
-                          {t && t.ticked > 0 && (
-                            <div
-                              className="text-[11px] text-zinc-500"
-                              title={`${t.ticked} ticked the fast-pass box ($${t.promised} chosen); you logged tips on ${t.tickedAndLogged}`}
-                            >
-                              ⚡ {t.tickedAndLogged}/{t.ticked} paid
+                <Fragment key={n.id}>
+                  <tr className="border-t border-zinc-800 hover:bg-zinc-900/50">
+                    <td className="px-3 py-2">
+                      <div className="font-medium">
+                        {n.name ?? formatDate(n.ended_at)}
+                        {needsBackfill && (
+                          <span className="ml-2 text-xs text-amber-400">
+                            ⚠ missing times
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-zinc-500 mt-0.5">
+                        {formatTimeRange(n.started_at, n.ended_at)}
+                      </div>
+                    </td>
+                    <td className="text-right px-3 py-2">
+                      {n.total_signups}
+                      {isBiggest && <span className="ml-1">⭐</span>}
+                    </td>
+                    <td className="text-right px-3 py-2 text-zinc-400">
+                      {n.total_sung}
+                    </td>
+                    <td className="text-right px-3 py-2 text-zinc-400">
+                      {formatDuration(n.duration_seconds)}
+                    </td>
+                    <td className="text-right px-3 py-2">
+                      {formatMins(n.mins_per_singer)}
+                      {isFastest && <span className="ml-1">⚡</span>}
+                    </td>
+                    <td className="text-right px-3 py-2 whitespace-nowrap">
+                      {(() => {
+                        const t = tips[n.id];
+                        const total = t ? t.fastPassDollars + t.otherDollars : 0;
+                        return (
+                          <button
+                            onClick={() => setTipsOpenId(tipsOpen ? null : n.id)}
+                            className="text-right rounded px-1 -mx-1 hover:bg-zinc-800"
+                            title="Fix this night's tips, song by song"
+                          >
+                            <div className={total ? "text-amber-400 font-medium" : "text-zinc-500"}>
+                              {total ? `$${total}` : "—"} <span className="text-zinc-500 text-xs">{tipsOpen ? "▲" : "✎"}</span>
                             </div>
-                          )}
-                        </>
-                      );
-                    })()}
-                  </td>
-                  <td className="px-3 py-2 text-right">
-                    <button
-                      onClick={() => setEditingId(n.id)}
-                      className="text-xs px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
-                    >
-                      ✏️
-                    </button>
-                  </td>
-                </tr>
+                            {t && t.ticked > 0 && (
+                              <div
+                                className="text-[11px] text-zinc-500"
+                                title={`${t.ticked} ticked the fast-pass box ($${t.promised} chosen); you logged tips on ${t.tickedAndLogged}`}
+                              >
+                                ⚡ {t.tickedAndLogged}/{t.ticked} paid
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <button
+                        onClick={() => setEditingId(n.id)}
+                        className="text-xs px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
+                      >
+                        ✏️
+                      </button>
+                    </td>
+                  </tr>
+                  {tipsOpen && (
+                    <tr className="bg-zinc-900/70">
+                      <td colSpan={7} className="px-3 pb-3">
+                        <NightTips nightId={n.id} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>
