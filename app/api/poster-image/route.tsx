@@ -174,7 +174,7 @@ export async function GET(req: Request) {
         </div>
 
         <div style={{ display: "flex", flex: 1 }} />
-        {/* Builder credit: the same card as the site footer, with the address in place of the button. */}
+        {/* Builder pitch: the site footer's card, reworded as an ad, with the address in place of the button. */}
         <div
           style={{
             display: "flex",
@@ -189,11 +189,11 @@ export async function GET(req: Request) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={builderMark} width={64} height={64} alt="" />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 18, color: "rgba(255,255,255,0.55)" }}>
-              This karaoke app was built by
+            <div style={{ display: "flex", fontSize: 20, color: "rgba(255,255,255,0.6)" }}>
+              Like this app? Need a website or custom software?
             </div>
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>
-              Web&nbsp;<span style={{ color: "#c4b5fd", fontWeight: 500 }}>by</span>&nbsp;Matt
+            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, lineHeight: 1.15 }}>
+              Web&nbsp;<span style={{ color: "#c4b5fd", fontWeight: 500 }}>by</span>&nbsp;Matt can build it.
             </div>
           </div>
           <div
