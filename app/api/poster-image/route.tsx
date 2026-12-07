@@ -4,7 +4,9 @@ import { join } from "node:path";
 
 // Sign-up poster for the bar: a big QR code to the sign-up page, and the address in huge letters for anyone
 // who can't or won't scan. Letter size portrait (8.5×11 at 150 dpi) so it prints cleanly.
-export const dynamic = "force-static";
+//   /api/poster-image             → any night
+//   /api/poster-image?venue=nerve → adds "Karaoke every Saturday" for leaving up at The Nerve
+export const dynamic = "force-dynamic";
 
 // The sign-up address. Typed by hand from across a bar, so keep it the short one.
 const SIGNUP = (process.env.NEXT_PUBLIC_SIGNUP_URL ?? "kara.mattcorwin.dev").replace(/^https?:\/\//, "");
@@ -17,14 +19,32 @@ const GOLD = "#f5b642";
 // address ever changes, this image has to be remade: it does not follow NEXT_PUBLIC_SIGNUP_URL.
 const QR_FILE = "app/api/poster-image/qr-neon.png";
 
+// Residency banner per venue, for a poster that stays up between nights.
+const VENUES: Record<string, { logo: string; when: string; where: string }> = {
+  nerve: {
+    logo: "public/nerve-logo.png",
+    when: "Karaoke every Saturday",
+    where: "The Nerve · starting around 9 PM",
+  },
+};
+
 const STEPS: [string, string][] = [
   ["1", "Scan or type the address"],
   ["2", "Add your name and song"],
   ["3", "Your phone tells you when you're up"],
 ];
 
-export async function GET() {
-  const logo = `data:image/png;base64,${(await readFile(join(process.cwd(), "public/djmc-logo.png"))).toString("base64")}`;
+const dataUri = async (file: string, mime = "image/png") =>
+  `data:${mime};base64,${(await readFile(join(process.cwd(), file))).toString("base64")}`;
+
+export async function GET(req: Request) {
+  const venue = VENUES[new URL(req.url).searchParams.get("venue") ?? ""];
+  const logo = await dataUri("public/djmc-logo.png");
+  const builderMark = await dataUri("public/webbymatt-mark.svg", "image/svg+xml");
+  const venueLogo = venue ? await dataUri(venue.logo) : null;
+  // The venue banner needs room: shrink the QR and tighten the gaps to keep it on one page.
+  const qrSize = venue ? 520 : 640;
+  const gap = venue ? 28 : 36;
   const qr = `data:image/png;base64,${(await readFile(join(process.cwd(), QR_FILE))).toString("base64")}`;
   const font = (w: number) => readFile(join(process.cwd(), `app/api/poster-image/fonts/inter-latin-${w}-normal.woff`));
   const [w500, w700, w900] = await Promise.all([font(500), font(700), font(900)]);
@@ -57,10 +77,34 @@ export async function GET() {
           </div>
         </div>
 
+        {venue && venueLogo && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 26,
+              marginTop: 30,
+              padding: "16px 34px 16px 18px",
+              borderRadius: 28,
+              border: `4px solid ${GOLD}`,
+              background: "rgba(245,182,66,0.14)",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={venueLogo} width={96} height={96} alt="" style={{ objectFit: "contain" }} />
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", fontSize: 54, fontWeight: 900, color: GOLD, lineHeight: 1.05 }}>
+                {venue.when}
+              </div>
+              <div style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#fde68a" }}>{venue.where}</div>
+            </div>
+          </div>
+        )}
+
         <div
           style={{
             display: "flex",
-            marginTop: 40,
+            marginTop: gap,
             padding: 10,
             borderRadius: 40,
             background: "#1c1a33",
@@ -69,10 +113,10 @@ export async function GET() {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} width={660} height={660} alt="" style={{ borderRadius: 30 }} />
+          <img src={qr} width={qrSize} height={qrSize} alt="" style={{ borderRadius: 30 }} />
         </div>
 
-        <div style={{ display: "flex", marginTop: 40, fontSize: 34, color: PINK }}>Can&apos;t scan? Type this in your browser:</div>
+        <div style={{ display: "flex", marginTop: gap, fontSize: 34, color: PINK }}>Can&apos;t scan? Type this in your browser:</div>
         <div
           style={{
             display: "flex",
@@ -90,7 +134,7 @@ export async function GET() {
           {SIGNUP}
         </div>
 
-        <div style={{ display: "flex", gap: 24, marginTop: 48 }}>
+        <div style={{ display: "flex", gap: 24, marginTop: gap + 4 }}>
           {STEPS.map(([num, text]) => (
             <div
               key={num}
@@ -125,13 +169,46 @@ export async function GET() {
           ))}
         </div>
 
-        <div style={{ display: "flex", marginTop: 32, fontSize: 30, color: "rgba(255,255,255,0.8)" }}>
+        <div style={{ display: "flex", marginTop: gap - 4, fontSize: 30, color: "rgba(255,255,255,0.8)" }}>
           ⚡ Want to go sooner? Tick the fast pass and add a tip.
         </div>
 
         <div style={{ display: "flex", flex: 1 }} />
-        <div style={{ display: "flex", fontSize: 20, color: "rgba(255,255,255,0.45)" }}>
-          Karaoke app built by Web by Matt · webbymatt.com
+        {/* Builder credit: the same card as the site footer, with the address in place of the button. */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+            padding: "16px 22px",
+            borderRadius: 26,
+            border: "2px solid rgba(167,139,250,0.35)",
+            background: "#0c0919",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={builderMark} width={64} height={64} alt="" />
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", fontSize: 18, color: "rgba(255,255,255,0.55)" }}>
+              This karaoke app was built by
+            </div>
+            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>
+              Web&nbsp;<span style={{ color: "#c4b5fd", fontWeight: 500 }}>by</span>&nbsp;Matt
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginLeft: 16,
+              padding: "10px 22px",
+              borderRadius: 999,
+              background: "#7c3aed",
+              fontSize: 22,
+              fontWeight: 700,
+            }}
+          >
+            webbymatt.com
+          </div>
         </div>
       </div>
     ),
