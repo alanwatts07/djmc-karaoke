@@ -16,7 +16,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "kara.ftrai.uk").replace(
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "kara.mattcorwin.dev").replace(
   /^https?:\/\//,
   "",
 );

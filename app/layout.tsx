@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://kara.ftrai.uk";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://kara.mattcorwin.dev";
 
 const SITE_TITLE = `Karaoke Night with ${DJ_NAME}`;
 const SITE_DESCRIPTION = `Self-serve karaoke sign-ups. Scan the QR, drop your song, watch your setlist update live. Hosted by ${DJ_NAME}.`;
