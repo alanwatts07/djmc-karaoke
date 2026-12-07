@@ -28,6 +28,25 @@ export function stripFastPass(notes: string | null | undefined): string | null {
   return rest.trim() || null;
 }
 
+// When a waiting singer taps 💸 Tip on one of their songs (/me), the row gets this note so the host
+// sees it on the dashboard. Like fast pass, it only means they opened Venmo: the host checks for the
+// payment, then "Paid → Fast pass" turns it into a real fast pass (or ✕ drops the tag).
+const TIP_TAP_NOTE = "💸 Tapped tip: check Venmo.";
+
+export const isTipTapped = (notes: string | null | undefined) => !!notes?.startsWith("💸 Tapped tip");
+
+/** Notes with the tapped-tip tag added in front, unless it's there already or the song is a fast pass. */
+export function addTipTap(notes: string | null | undefined): string {
+  if (isTipTapped(notes) || isFastPass(notes)) return notes ?? "";
+  return notes ? `${TIP_TAP_NOTE} ${notes}` : TIP_TAP_NOTE;
+}
+
+/** Notes with the tapped-tip tag taken off (host notes kept), or null if nothing's left. */
+export function stripTipTap(notes: string | null | undefined): string | null {
+  if (!isTipTapped(notes)) return notes ?? null;
+  return notes!.slice(TIP_TAP_NOTE.length).trim() || null;
+}
+
 /** The amount they picked, for the badge, or null for older notes without one. */
 export const fastPassAmount = (notes: string | null | undefined) => {
   const m = notes?.match(/^⚡ Fast pass \$(\d+)/);

@@ -222,6 +222,16 @@ function SetlistRow({
           href={buildVenmoUrl(VENMO, song.stage_name, song.song)}
           target="_blank"
           rel="noreferrer"
+          // Let the host know they opened Venmo for this song (tags it on the
+          // dashboard). keepalive so it still sends as Venmo takes over.
+          onClick={() => {
+            fetch("/api/me/tip-tap", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ id: song.id }),
+              keepalive: true,
+            }).catch(() => {});
+          }}
           className="shrink-0 rounded-full bg-[#3D95CE] hover:brightness-110 text-white text-xs font-semibold px-2.5 py-1 no-underline"
           aria-label={`Tip for ${song.song}`}
           title="Tip on Venmo for this song"

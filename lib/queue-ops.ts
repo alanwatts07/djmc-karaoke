@@ -72,8 +72,10 @@ export async function bumpToFront(
 
   const singing = data.filter((s) => s.status === "singing");
   const otherRotation = data.filter((s) => isRotation(s) && s.id !== id);
-  const hold = data.filter((s) => s.status === "hold");
+  // A held row being bumped moves into the rotation, so leave it out of hold.
+  const hold = data.filter((s) => s.status === "hold" && s.id !== id);
   const done = data.filter((s) => s.status === "done");
+  if (target.status === "done") return true; // already sang: nothing to bump
 
   let at = 0;
   if (afterFastPass) {

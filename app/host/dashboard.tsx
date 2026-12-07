@@ -21,7 +21,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Singer, SingerStatus } from "@/lib/supabase";
-import { fastPassAmount, isFastPass, tipStats } from "@/lib/fast-pass";
+import { fastPassAmount, isFastPass, isTipTapped, tipStats } from "@/lib/fast-pass";
 import { WAIT_LONG_MIN, WAIT_WARN_MIN, formatWait, waitTimes } from "@/lib/wait";
 
 const POLL_MS = 4000;
@@ -50,6 +50,18 @@ function WaitBadge({ minutes, longest, className }: { minutes?: number; longest:
     >
       ⏳ {longest ? "Longest " : ""}
       {formatWait(minutes)}
+    </span>
+  );
+}
+
+// "💸 Tapped tip": they opened Venmo from their song on /me. Not proof of payment.
+function TipTapBadge({ className }: { className: string }) {
+  return (
+    <span
+      className={`shrink-0 ${className} rounded bg-sky-500 text-white font-semibold`}
+      title="Tapped the Venmo tip button on this song. Check Venmo, then hit Paid → Fast pass (or 💸 ✕ if nothing came)."
+    >
+      💸 Tapped tip
     </span>
   );
 }
@@ -279,6 +291,26 @@ export default function HostDashboard({
     if (!confirm("No Venmo came in? This takes off the fast pass and sends the song to the back of the line.")) return;
     dirtyRef.current = true;
     await api("/api/host/fast-pass", { id });
+    dirtyRef.current = false;
+    await refetch();
+  }
+
+  // Answer a "💸 Tapped tip" tag: the Venmo came in (log it, fast pass, move
+  // to the front) or it didn't (drop the tag).
+  async function tipTapPaid(singer: Singer) {
+    const amt = prompt(`How much did ${singer.stage_name} send on Venmo?`, String(singer.tip_total || 5));
+    if (amt === null || amt.trim() === "") return;
+    const total = Number(amt);
+    if (!Number.isFinite(total) || total < 1) return;
+    dirtyRef.current = true;
+    await api("/api/host/tip-tap", { id: singer.id, action: "paid", total });
+    dirtyRef.current = false;
+    await refetch();
+  }
+
+  async function tipTapDismiss(id: string) {
+    dirtyRef.current = true;
+    await api("/api/host/tip-tap", { id, action: "dismiss" });
     dirtyRef.current = false;
     await refetch();
   }
@@ -572,6 +604,8 @@ export default function HostDashboard({
                 onNotes={(n) => saveNotes(singer.id, n)}
                 onTip={(total) => setTip(singer.id, total)}
                 onNotPaid={() => notPaid(singer.id)}
+                onTipTapPaid={() => tipTapPaid(singer)}
+                onTipTapDismiss={() => tipTapDismiss(singer.id)}
                 waitMin={wait.minutes.get(singer.id)}
                 isLongest={singer.id === wait.longestId}
                 onEditInfo={(name, song) => editInfo(singer.id, name, song)}
@@ -673,6 +707,8 @@ function SortableRow({
   onNotes,
   onTip,
   onNotPaid,
+  onTipTapPaid,
+  onTipTapDismiss,
   onEditInfo,
   waitMin,
   isLongest,
@@ -685,6 +721,8 @@ function SortableRow({
   onNotes: (n: string) => void;
   onTip: (total: number) => void;
   onNotPaid: () => void;
+  onTipTapPaid: () => void;
+  onTipTapDismiss: () => void;
   onEditInfo: (stage_name: string, song: string) => Promise<void>;
   waitMin?: number;
   isLongest: boolean;
@@ -783,6 +821,7 @@ function SortableRow({
           {singer.song}
         </span>
         <WaitBadge minutes={waitMin} longest={isLongest} className={d.badge} />
+        {isTipTapped(singer.notes) && <TipTapBadge className={d.badge} />}
         {isFastPass(singer.notes) && (
           <span
             className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
@@ -846,6 +885,7 @@ function SortableRow({
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <WaitBadge minutes={waitMin} longest={isLongest} className={d.badge} />
+              {isTipTapped(singer.notes) && <TipTapBadge className={d.badge} />}
               {isFastPass(singer.notes) && (
                 <span
                   className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
@@ -923,6 +963,25 @@ function SortableRow({
               >
                 ⚡ Not paid
               </button>
+            )}
+            {isTipTapped(singer.notes) && (
+              <>
+                <button
+                  onClick={onTipTapPaid}
+                  className={`${d.actionButton} rounded bg-sky-600 hover:bg-sky-500 font-medium`}
+                  title="Their Venmo came in: log the tip, make it a fast pass and move them to the front"
+                >
+                  💸 Paid → Fast pass
+                </button>
+                <button
+                  onClick={onTipTapDismiss}
+                  className={`${d.actionButton} rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-400`}
+                  title="No Venmo came in: remove the tapped-tip tag"
+                  aria-label="No tip came in"
+                >
+                  💸 ✕
+                </button>
+              </>
             )}
             <button
               onClick={onRemove}
