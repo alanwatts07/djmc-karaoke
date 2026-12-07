@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db, type Singer } from "@/lib/supabase";
 import { ensureSingerToken, getSingerToken } from "@/lib/singer-token";
-import { fairInterleave } from "@/lib/queue-ops";
+import { bumpToFront, fairInterleave } from "@/lib/queue-ops";
 import { getSessionState, isSessionOpen } from "@/lib/session";
 import {
   getUpcomingEvents,
@@ -72,7 +72,7 @@ async function submit(formData: FormData) {
     redirect("/?error=rate");
   }
 
-  const { error } = await db
+  const { data: inserted, error } = await db
     .from("singers")
     .insert({
       stage_name,
@@ -89,6 +89,9 @@ async function submit(formData: FormData) {
   }
 
   await fairInterleave();
+  // Fast pass jumps the line on sign-up (behind any earlier fast passes). The
+  // host hits "Not paid" on the dashboard if the Venmo never shows up.
+  if (fastPass && inserted) await bumpToFront(inserted.id, { afterFastPass: true });
   redirect("/me");
 }
 

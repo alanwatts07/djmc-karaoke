@@ -1,5 +1,6 @@
 import { db, type Singer } from "./supabase";
 import { recomputeStatuses } from "./tiers";
+import { isFastPass } from "./fast-pass";
 
 const ROTATION_STATUSES = ["queued", "getting_closer", "on_deck"] as const;
 type RotationStatus = (typeof ROTATION_STATUSES)[number];
@@ -52,6 +53,64 @@ export async function reconcileStatuses(): Promise<void> {
   );
 }
 
+// Move a singer to the front of the rotation: right after whoever is singing
+// (or the very top if nobody is). With afterFastPass, they go behind any
+// fast-pass rows already waiting at the front, so fast passes stay first come,
+// first served instead of each new one jumping the last. Writes the whole
+// order in one RPC and reconciles statuses. Returns false if the id isn't in
+// the active session.
+export async function bumpToFront(
+  id: string,
+  { afterFastPass = false }: { afterFastPass?: boolean } = {},
+): Promise<boolean> {
+  const { data, error } = await selectActiveSession()
+    .order("queue_position", { ascending: true })
+    .returns<Singer[]>();
+  if (error) throw error;
+  const target = data?.find((s) => s.id === id);
+  if (!data || !target) return false;
+
+  const singing = data.filter((s) => s.status === "singing");
+  const otherRotation = data.filter((s) => isRotation(s) && s.id !== id);
+  const hold = data.filter((s) => s.status === "hold");
+  const done = data.filter((s) => s.status === "done");
+
+  let at = 0;
+  if (afterFastPass) {
+    while (at < otherRotation.length && isFastPass(otherRotation[at].notes)) at++;
+  }
+  // If the target is the one singing, it stays where it is.
+  const rotation =
+    target.status === "singing"
+      ? otherRotation
+      : [...otherRotation.slice(0, at), target, ...otherRotation.slice(at)];
+
+  await setQueueOrder([...singing, ...rotation, ...hold, ...done].map((s) => s.id));
+  await reconcileStatuses();
+  return true;
+}
+
+// Send a singer to the back of the rotation (behind everyone still waiting),
+// then re-run the fairness pass so the one-song-per-rotation spacing holds.
+export async function sendToBack(id: string): Promise<boolean> {
+  const { data, error } = await selectActiveSession()
+    .order("queue_position", { ascending: true })
+    .returns<Singer[]>();
+  if (error) throw error;
+  const target = data?.find((s) => s.id === id);
+  if (!data || !target) return false;
+  if (!isRotation(target)) return true; // singing / hold / done: leave it be
+
+  const rest = data.filter((s) => s.id !== id);
+  const lastRotation = rest.reduce((last, s, i) => (isRotation(s) ? i : last), -1);
+  const order = [...rest];
+  order.splice(lastRotation + 1, 0, target);
+
+  await setQueueOrder(computeFairOrder(order).map((s) => s.id));
+  await reconcileStatuses();
+  return true;
+}
+
 // Rotation-based fairness: every singer gets at most one song per rotation,
 // and singers who haven't sung yet this night are favored over repeat trips.
 // Walk the queue in arrival order; drop each row into the earliest rotation
@@ -97,12 +156,15 @@ export async function fairInterleave(): Promise<void> {
 // returns them in the order they should sit in the queue. No DB calls.
 // Safe to call from tests with synthetic data — no side effects.
 //
-// Order: singing → rotations 1..N flattened → hold → done. A singer's already-
-// sung (done) songs push their queued songs into later rotations, so singers
-// who haven't sung yet sort ahead of repeat singers.
+// Order: singing → fast passes → rotations 1..N flattened → hold → done. A
+// singer's already-sung (done) songs push their queued songs into later
+// rotations, so singers who haven't sung yet sort ahead of repeat singers.
+// Fast-pass songs (they tipped to skip the line) sit ahead of every rotation in
+// the order they're already in, so a re-sort never drops them back.
 export function computeFairOrder(rows: Singer[]): Singer[] {
   const singing = rows.filter((s) => s.status === "singing");
-  const rotationRows = rows.filter(isRotation);
+  const fastPass = rows.filter((s) => isRotation(s) && isFastPass(s.notes));
+  const rotationRows = rows.filter((s) => isRotation(s) && !isFastPass(s.notes));
   const hold = rows.filter((s) => s.status === "hold");
   const done = rows.filter((s) => s.status === "done");
 
@@ -169,7 +231,7 @@ export function computeFairOrder(rows: Singer[]): Singer[] {
     }
   }
 
-  return [...singing, ...rotations.flat(), ...hold, ...done];
+  return [...singing, ...fastPass, ...rotations.flat(), ...hold, ...done];
 }
 
 // Bucket order in the queue:

@@ -1,7 +1,8 @@
 // When a singer ticks "Fast pass: add a tip" on the song form, their queue row gets a note like
 // "⚡ Fast pass $10: …". Notes are host-only (never sent to singer pages), so this needs no schema change.
 // The host dashboard shows a badge for any row whose note starts with "⚡ Fast pass".
-// It means they opened Venmo with that amount, not that they paid: check Venmo before bumping.
+// The song goes straight to the front of the line on sign-up. It means they opened Venmo with that
+// amount, not that they paid: the host checks Venmo and hits "Not paid" (stripFastPass) if nothing came.
 export const TIP_AMOUNTS = [5, 10, 20] as const;
 export const TIP_MAX = 500;
 
@@ -16,9 +17,16 @@ export function tipAmountFrom(choice: unknown, custom: unknown): number {
 }
 
 export const fastPassNote = (amount: number) =>
-  `⚡ Fast pass $${amount}: ticked the tip box. Check Venmo before bumping.`;
+  `⚡ Fast pass $${amount}: ticked the tip box. Moved to the front, check Venmo.`;
 
 export const isFastPass = (notes: string | null | undefined) => !!notes?.startsWith("⚡ Fast pass");
+
+/** The notes with the fast-pass line taken off (any host notes after it are kept), or null if nothing's left. */
+export function stripFastPass(notes: string | null | undefined): string | null {
+  if (!isFastPass(notes)) return notes ?? null;
+  const rest = notes!.replace(/^⚡ Fast pass[^:]*:[^.]*\.(\s*(Check Venmo before bumping|Moved to the front, check Venmo)\.)?\s*/, "");
+  return rest.trim() || null;
+}
 
 /** The amount they picked, for the badge, or null for older notes without one. */
 export const fastPassAmount = (notes: string | null | undefined) => {

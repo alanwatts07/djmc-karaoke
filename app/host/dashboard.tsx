@@ -229,9 +229,18 @@ export default function HostDashboard({
     dirtyRef.current = false;
   }
 
-  async function addTip(id: string, amount: number) {
+  async function setTip(id: string, total: number) {
     dirtyRef.current = true;
-    await api("/api/host/tip", { id, amount });
+    setSingers((prev) => prev.map((s) => (s.id === id ? { ...s, tip_total: total } : s)));
+    await api("/api/host/tip", { id, total });
+    dirtyRef.current = false;
+    await refetch();
+  }
+
+  async function notPaid(id: string) {
+    if (!confirm("No Venmo came in? This takes off the fast pass and sends the song to the back of the line.")) return;
+    dirtyRef.current = true;
+    await api("/api/host/fast-pass", { id });
     dirtyRef.current = false;
     await refetch();
   }
@@ -517,7 +526,8 @@ export default function HostDashboard({
                 onExpress={() => express(singer.id)}
                 onRemove={() => remove(singer.id)}
                 onNotes={(n) => saveNotes(singer.id, n)}
-                onTip={(amt) => addTip(singer.id, amt)}
+                onTip={(total) => setTip(singer.id, total)}
+                onNotPaid={() => notPaid(singer.id)}
                 onEditInfo={(name, song) => editInfo(singer.id, name, song)}
               />
             ))}
@@ -616,6 +626,7 @@ function SortableRow({
   onRemove,
   onNotes,
   onTip,
+  onNotPaid,
   onEditInfo,
 }: {
   singer: Singer;
@@ -624,7 +635,8 @@ function SortableRow({
   onExpress: () => void;
   onRemove: () => void;
   onNotes: (n: string) => void;
-  onTip: (amt: number) => void;
+  onTip: (total: number) => void;
+  onNotPaid: () => void;
   onEditInfo: (stage_name: string, song: string) => Promise<void>;
 }) {
   const d = DENSITY_CLASSES[density];
@@ -722,7 +734,7 @@ function SortableRow({
         {isFastPass(singer.notes) && (
           <span
             className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
-            title="Ticked the tip box and opened Venmo when signing up. Check Venmo before bumping."
+            title="Ticked the tip box and opened Venmo when signing up, so they went to the front. Check Venmo; hit Not paid if nothing came in."
           >
             ⚡ Fast pass{fastPassAmount(singer.notes) ? ` $${fastPassAmount(singer.notes)}` : ""}
           </span>
@@ -783,7 +795,7 @@ function SortableRow({
               {isFastPass(singer.notes) && (
                 <span
                   className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
-                  title="Ticked the tip box and opened Venmo when signing up. Check Venmo before bumping."
+                  title="Ticked the tip box and opened Venmo when signing up, so they went to the front. Check Venmo; hit Not paid if nothing came in."
                 >
                   ⚡ Fast pass{fastPassAmount(singer.notes) ? ` $${fastPassAmount(singer.notes)}` : ""}
                 </span>
@@ -836,15 +848,28 @@ function SortableRow({
             </button>
             <button
               onClick={() => {
-                const amt = prompt("Tip amount in dollars:", "5");
-                const n = amt ? Number(amt) : NaN;
-                if (Number.isFinite(n) && n !== 0) onTip(n);
+                // Prefill with what's logged (or the fast-pass amount they picked); whatever you
+                // type replaces it, so fixing a typo is just typing the right number.
+                const current = singer.tip_total || fastPassAmount(singer.notes) || 5;
+                const amt = prompt("Tip total in dollars (0 to clear):", String(current));
+                if (amt === null || amt.trim() === "") return;
+                const n = Number(amt);
+                if (Number.isFinite(n) && n >= 0 && n !== singer.tip_total) onTip(n);
               }}
               className={`${d.actionButton} rounded bg-zinc-800 hover:bg-zinc-700`}
               title={`Tip total: $${singer.tip_total}`}
             >
               Tip {singer.tip_total > 0 ? `$${singer.tip_total}` : ""}
             </button>
+            {isFastPass(singer.notes) && (
+              <button
+                onClick={onNotPaid}
+                className={`${d.actionButton} rounded bg-zinc-800 hover:bg-amber-900 text-amber-300`}
+                title="No Venmo came in: take off the fast pass and send the song to the back of the line"
+              >
+                ⚡ Not paid
+              </button>
+            )}
             <button
               onClick={onRemove}
               className={`${d.actionButton} rounded bg-zinc-800 hover:bg-rose-900 text-zinc-400 hover:text-rose-200 ml-auto`}
