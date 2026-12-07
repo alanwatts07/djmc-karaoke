@@ -8,6 +8,7 @@ import {
   KIND_META,
   FLASH_META,
 } from "@/lib/schedule";
+import { SITE_HOST } from "@/lib/site";
 
 // A bold, always-current hero graphic for TONIGHT'S show (or the next one up),
 // built straight from getUpcomingEvents(). Meant to be posted to Instagram and
@@ -19,10 +20,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "kara.mattcorwin.dev").replace(
-  /^https?:\/\//,
-  "",
-);
+const SITE = SITE_HOST;
 
 // Which venue logo to stamp on the hero. Matched by substring so one-off venue
 // spellings ("The Vault", "Vault 77 Lounge") still resolve.

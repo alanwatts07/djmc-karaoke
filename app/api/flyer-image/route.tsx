@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getFlyerStats } from "@/lib/flyer-stats";
+import { SITE_HOST } from "@/lib/site";
 
 // Venue-pitch flyer: "why book DJ MC karaoke", with live numbers pulled from
 // the archived nights. Letter-size portrait (8.5×11 @ 150dpi) so it prints
@@ -9,10 +10,7 @@ import { getFlyerStats } from "@/lib/flyer-stats";
 export const dynamic = "force-dynamic";
 
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "kara.mattcorwin.dev").replace(
-  /^https?:\/\//,
-  "",
-);
+const SITE = SITE_HOST;
 const INSTAGRAM = process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE;
 // Booking phone — override with NEXT_PUBLIC_BOOKING_PHONE in Vercel.
 const PHONE = process.env.NEXT_PUBLIC_BOOKING_PHONE ?? "(978) 801-1106";

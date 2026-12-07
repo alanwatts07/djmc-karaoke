@@ -7,6 +7,7 @@ import {
   formatEventStart,
   KIND_META,
 } from "@/lib/schedule";
+import { SITE_HOST } from "@/lib/site";
 
 // A live, always-current 1080×1080 (Instagram square) graphic of the upcoming
 // shows — read straight from getUpcomingEvents(). Use it three ways:
@@ -16,10 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "kara.mattcorwin.dev").replace(
-  /^https?:\/\//,
-  "",
-);
+const SITE = SITE_HOST;
 const SIZE = { width: 1080, height: 1080 };
 
 export async function GET() {
