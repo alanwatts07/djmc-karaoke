@@ -22,8 +22,37 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import type { Singer, SingerStatus } from "@/lib/supabase";
 import { fastPassAmount, isFastPass, tipStats } from "@/lib/fast-pass";
+import { WAIT_LONG_MIN, WAIT_WARN_MIN, formatWait, waitTimes } from "@/lib/wait";
 
 const POLL_MS = 4000;
+
+// Wait-time color: grey, then amber past WAIT_WARN_MIN, red past WAIT_LONG_MIN.
+function waitTextClass(m: number): string {
+  if (m >= WAIT_LONG_MIN) return "text-rose-400 font-semibold";
+  if (m >= WAIT_WARN_MIN) return "text-amber-400";
+  return "text-zinc-500";
+}
+
+// "⏳ 42m" chip on a waiting row; the longest wait in the rotation gets a solid
+// amber "Longest" chip so it stands out while scrolling.
+function WaitBadge({ minutes, longest, className }: { minutes?: number; longest: boolean; className: string }) {
+  if (minutes === undefined) return null;
+  return (
+    <span
+      className={`shrink-0 ${className} rounded tabular-nums ${
+        longest ? "bg-amber-400 text-zinc-900 font-semibold" : `bg-zinc-800 ${waitTextClass(minutes)}`
+      }`}
+      title={
+        longest
+          ? "Waiting longest of anyone in line (since they signed up, or since they last sang)"
+          : "Waiting since they signed up, or since they last sang"
+      }
+    >
+      ⏳ {longest ? "Longest " : ""}
+      {formatWait(minutes)}
+    </span>
+  );
+}
 
 const STATUS_COLORS: Record<SingerStatus, string> = {
   queued: "bg-zinc-700 text-zinc-100",
@@ -175,6 +204,15 @@ export default function HostDashboard({
   }, []);
 
   const ids = useMemo(() => singers.map((s) => s.id), [singers]);
+
+  // Wait clocks tick on their own (every 30s) so they move between polls.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const handle = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(handle);
+  }, []);
+  const wait = useMemo(() => waitTimes(singers, now), [singers, now]);
+  const longest = singers.find((s) => s.id === wait.longestId);
 
   async function refetch() {
     const res = await fetch("/api/host/queue", { cache: "no-store" });
@@ -434,6 +472,12 @@ export default function HostDashboard({
               </span>
             );
           })()}
+          {longest && (
+            <span className={waitTextClass(wait.minutes.get(longest.id) ?? 0)}>
+              {" "}&middot; ⏳ longest wait: {longest.stage_name}{" "}
+              {formatWait(wait.minutes.get(longest.id) ?? 0)}
+            </span>
+          )}
         </p>
 
         {/* Row 3: action buttons — wrap freely */}
@@ -528,6 +572,8 @@ export default function HostDashboard({
                 onNotes={(n) => saveNotes(singer.id, n)}
                 onTip={(total) => setTip(singer.id, total)}
                 onNotPaid={() => notPaid(singer.id)}
+                waitMin={wait.minutes.get(singer.id)}
+                isLongest={singer.id === wait.longestId}
                 onEditInfo={(name, song) => editInfo(singer.id, name, song)}
               />
             ))}
@@ -628,6 +674,8 @@ function SortableRow({
   onTip,
   onNotPaid,
   onEditInfo,
+  waitMin,
+  isLongest,
 }: {
   singer: Singer;
   density: Density;
@@ -638,6 +686,8 @@ function SortableRow({
   onTip: (total: number) => void;
   onNotPaid: () => void;
   onEditInfo: (stage_name: string, song: string) => Promise<void>;
+  waitMin?: number;
+  isLongest: boolean;
 }) {
   const d = DENSITY_CLASSES[density];
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
@@ -717,6 +767,7 @@ function SortableRow({
         className={[
           "flex items-center gap-2 rounded border bg-zinc-900 border-zinc-800 py-1 px-2 transition-opacity",
           singer.status === "singing" ? "ring-1 ring-rose-500" : "",
+          isLongest ? "ring-1 ring-amber-400" : "",
           isDone ? "opacity-40 bg-zinc-950" : "",
           isHold ? "opacity-60" : "",
         ]
@@ -731,6 +782,7 @@ function SortableRow({
         <span className="text-xs italic text-zinc-500 truncate flex-1 min-w-0">
           {singer.song}
         </span>
+        <WaitBadge minutes={waitMin} longest={isLongest} className={d.badge} />
         {isFastPass(singer.notes) && (
           <span
             className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
@@ -755,6 +807,7 @@ function SortableRow({
       className={[
         "rounded-lg border bg-zinc-900 border-zinc-800 transition-opacity",
         singer.status === "singing" ? "ring-2 ring-rose-500" : "",
+        isLongest ? "ring-2 ring-amber-400" : "",
         isDone ? "opacity-40 bg-zinc-950" : "",
         isHold ? "opacity-60" : "",
       ]
@@ -792,6 +845,7 @@ function SortableRow({
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
+              <WaitBadge minutes={waitMin} longest={isLongest} className={d.badge} />
               {isFastPass(singer.notes) && (
                 <span
                   className={`shrink-0 ${d.badge} rounded bg-amber-400 text-zinc-900 font-semibold`}
