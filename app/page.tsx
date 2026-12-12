@@ -16,6 +16,7 @@ import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
 import Footer, { VENMO } from "./footer";
 import TipOption from "./tip-option";
+import TopSongsLink from "./top-songs-link";
 import { fastPassNote, tipAmountFrom } from "@/lib/fast-pass";
 // import LiveReel from "./live-reel"; // reel temporarily hidden — restore with the block below
 
@@ -275,6 +276,8 @@ export default async function Home({
             );
           })()}
 
+          <TopSongsLink className="mb-8" />
+
           {/* By the numbers — real, from archived nights */}
           {stats.nights > 0 && (
             <div className="mb-8">
@@ -457,6 +460,8 @@ export default async function Home({
 
           <SubmitButton />
         </form>
+
+        <TopSongsLink className="mt-6" />
 
         <p className="text-center text-xs text-purple-300/70 mt-8">
           Tips appreciated, never required.
