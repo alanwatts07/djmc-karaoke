@@ -1,3 +1,4 @@
+import Link from "next/link";
 import TipButton from "./tip-button";
 
 // Personal contact info pulled from env so the public repo stays generic.
@@ -44,6 +45,15 @@ export default function Footer({
         song={song}
         readNameFromInput={promptForName}
       />
+
+      <div className="pt-1">
+        <Link
+          href="/top-songs"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm px-5 py-2 transition no-underline"
+        >
+          🔥 Most requested songs
+        </Link>
+      </div>
 
       {SPOTIFY_URL && (
         <div className="pt-1">
