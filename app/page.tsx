@@ -258,7 +258,7 @@ export default async function Home({
                           </span>
                         </div>
                         {e.title && (
-                          <p className="text-xs font-semibold text-fuchsia-300 truncate">
+                          <p className="text-xs font-semibold text-fuchsia-300">
                             {e.title}
                           </p>
                         )}

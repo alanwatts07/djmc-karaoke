@@ -60,6 +60,7 @@ const BLACKOUT_DATES = new Set<string>([
   "2026-07-04", // July 4th — no karaoke (holiday)
   "2026-07-11", // Moved to Fri Jul 10 this week — no Saturday karaoke
   "2026-08-22", // Away in Iceland (Aug 17–25) — no karaoke that Saturday
+  "2026-12-19", // Replaced by the Christmas special one-off below (same night, same time)
 ]);
 
 // Residency nights that are POSTPONED (not silently removed): the night still
@@ -115,6 +116,7 @@ const ONE_OFF_EVENTS: OneOff[] = [
   { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 10, day: 30, hh: 21, mm: 0, endLabel: "12:00 AM", title: "Scaryoke! Halloween Costume Party" },
   { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 11, day: 6, hh: 21, mm: 0, endLabel: "12:00 AM" },
   { venue: "Vault 77 Lounge", city: "Haverhill", y: 2026, mon: 11, day: 18, hh: 21, mm: 0, endLabel: "11:00 PM", flash: false, postponed: true, note: "Vault 77 karaoke is postponed — turnout's been low here. Come sing with us at The Nerve instead!" },
+  { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 12, day: 19, hh: 21, mm: 0, endLabel: "12:00 AM", flash: false, title: "Christmas Special · Costumes & Christmas songs encouraged" },
 ];
 
 // ── Eastern-time helpers (server-timezone-independent) ───────────────────────
