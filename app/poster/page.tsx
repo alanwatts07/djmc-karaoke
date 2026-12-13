@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getUpcomingEvents, THEME_META } from "@/lib/schedule";
 
 // Sign-up poster for the bar: preview and download of /api/poster-image.
 // ?venue=nerve shows the version with the "Karaoke every Saturday" banner,
@@ -7,9 +8,10 @@ export const metadata = {
   title: "Sign-up poster — DJ MC Karaoke",
 };
 
-const VERSIONS = [
-  { key: "", label: "Any night", file: "djmc-karaoke-sign-up-poster.png" },
-  { key: "nerve", label: "The Nerve · every Saturday", file: "djmc-karaoke-nerve-poster.png" },
+type Version = { key: string; label: string; file: string; src: string; print?: string };
+const BASE: Version[] = [
+  { key: "", label: "Any night", file: "djmc-karaoke-sign-up-poster.png", src: "/api/poster-image" },
+  { key: "nerve", label: "The Nerve · every Saturday", file: "djmc-karaoke-nerve-poster.png", src: "/api/poster-image?venue=nerve" },
 ];
 
 export default async function PosterPage({
@@ -18,8 +20,22 @@ export default async function PosterPage({
   searchParams: Promise<{ venue?: string }>;
 }) {
   const { venue } = await searchParams;
+  // The next themed night (e.g. Christmas Karaoke) gets its own wall flyer.
+  const special = getUpcomingEvents(20).find((e) => e.theme && !e.postponed);
+  const VERSIONS: Version[] = special?.theme
+    ? [
+        ...BASE,
+        {
+          key: "special",
+          label: `${THEME_META[special.theme].emoji} ${special.title ?? "Special night"}`,
+          file: "djmc-karaoke-special-night-flyer.png",
+          src: "/api/event-poster-image",
+          print: "/api/event-poster-image?scale=2",
+        },
+      ]
+    : BASE;
   const version = VERSIONS.find((v) => v.key === (venue ?? "")) ?? VERSIONS[0];
-  const src = version.key ? `/api/poster-image?venue=${version.key}` : "/api/poster-image";
+  const src = version.src;
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#2e0b52] via-[#86198f] to-[#0a0510] text-white">
@@ -60,6 +76,15 @@ export default async function PosterPage({
           >
             ⬇ Download poster (prints on 8.5×11)
           </a>
+          {version.print && (
+            <a
+              href={version.print}
+              download={version.file.replace(".png", "-print.png")}
+              className="w-full text-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors px-5 py-3 font-semibold"
+            >
+              ⬇ Extra-sharp version for printing
+            </a>
+          )}
           <a
             href={src}
             target="_blank"
