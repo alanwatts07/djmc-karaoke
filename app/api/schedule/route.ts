@@ -31,6 +31,8 @@ export async function GET(req: Request) {
       kind: e.kind,
       kindLabel: KIND_META[e.kind].label,
       title: e.title ?? null,
+      tagline: e.tagline ?? null,
+      theme: e.theme ?? null,
       popUp: !!e.flash,
       postponed: !!e.postponed,
       note: e.note ?? null,

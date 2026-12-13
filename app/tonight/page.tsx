@@ -83,6 +83,11 @@ export default async function TonightPage({
             : `${formatEventStart(event.start)}–${event.endLabel}`}{" "}
           · {event.venue}
         </p>
+        {event.tagline && !event.postponed && (
+          <p className="text-sm font-semibold text-green-200 mb-2 text-center">
+            {event.tagline}
+          </p>
+        )}
         {event.postponed && event.note && (
           <p className="text-sm text-amber-200 mb-6 text-center max-w-sm">
             {event.note}

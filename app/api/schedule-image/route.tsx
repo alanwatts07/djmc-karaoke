@@ -6,6 +6,7 @@ import {
   formatEventDate,
   formatEventStart,
   KIND_META,
+  THEME_META,
 } from "@/lib/schedule";
 import { SITE_HOST } from "@/lib/site";
 
@@ -143,8 +144,9 @@ export async function GET() {
                 )}
               </div>
               {e.title && (
-                <span style={{ fontSize: 26, color: "#f0abfc", fontWeight: 700, marginTop: 4, display: "flex" }}>
+                <span style={{ fontSize: 26, color: e.theme ? THEME_META[e.theme].gold : "#f0abfc", fontWeight: 700, marginTop: 4, display: "flex" }}>
                   {e.title}
+                  {e.tagline ? ` · ${e.tagline}` : ""}
                 </span>
               )}
               <span style={{ fontSize: 26, color: "#d8b4fe", marginTop: 4, display: "flex" }}>

@@ -15,6 +15,13 @@ export const KIND_META: Record<EventKind, { label: string; accent: string }> = {
   trivia: { label: "Trivia", accent: "#22d3ee" }, // cyan
 };
 
+// Seasonal looks for special nights. Colors used by the tonight/schedule
+// graphics and the home-page list.
+export type EventTheme = "christmas";
+export const THEME_META: Record<EventTheme, { accent: string; accent2: string; gold: string; emoji: string }> = {
+  christmas: { accent: "#ef4444", accent2: "#22c55e", gold: "#fcd34d", emoji: "🎄" },
+};
+
 // A last-minute one-off also gets this "Pop-Up" flag badge, shown ALONGSIDE the
 // kind badge (e.g. [Pop-Up][Karaoke]).
 export const FLASH_META = { label: "Pop-Up", accent: "#a3e635" }; // lime
@@ -27,6 +34,8 @@ export type ScheduledEvent = {
   kind: EventKind;
   flash?: boolean; // last-minute one-off → also gets the "Pop-Up" badge
   title?: string; // optional special-event name (e.g. a birthday / DJ gig)
+  tagline?: string; // optional short second line under the title
+  theme?: EventTheme; // optional seasonal look for graphics and the schedule list
   postponed?: boolean; // this specific night is off; still shown, tagged POSTPONED
   note?: string; // reason, revealed when the postponed event is tapped
 };
@@ -99,6 +108,8 @@ type OneOff = {
   kind?: EventKind; // defaults to "karaoke"
   flash?: boolean; // Pop-Up badge; defaults ON for one-offs with no explicit kind
   title?: string; // optional special-event name (e.g. a birthday / DJ gig)
+  tagline?: string; // optional short second line under the title
+  theme?: EventTheme; // optional seasonal look
   postponed?: boolean; // show this one-off tagged "Postponed"
   note?: string; // reason, revealed when the postponed event is tapped
 };
@@ -116,7 +127,7 @@ const ONE_OFF_EVENTS: OneOff[] = [
   { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 10, day: 30, hh: 21, mm: 0, endLabel: "12:00 AM", title: "Scaryoke! Halloween Costume Party" },
   { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 11, day: 6, hh: 21, mm: 0, endLabel: "12:00 AM" },
   { venue: "Vault 77 Lounge", city: "Haverhill", y: 2026, mon: 11, day: 18, hh: 21, mm: 0, endLabel: "11:00 PM", flash: false, postponed: true, note: "Vault 77 karaoke is postponed — turnout's been low here. Come sing with us at The Nerve instead!" },
-  { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 12, day: 19, hh: 21, mm: 0, endLabel: "12:00 AM", flash: false, title: "Christmas Special · Costumes & Christmas songs encouraged" },
+  { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 12, day: 19, hh: 21, mm: 0, endLabel: "12:00 AM", flash: false, title: "Christmas Karaoke", tagline: "Costumes & Christmas songs encouraged", theme: "christmas" },
 ];
 
 // ── Eastern-time helpers (server-timezone-independent) ───────────────────────
@@ -214,6 +225,8 @@ export function getUpcomingEvents(count = 3, from: Date = new Date()): Scheduled
         kind: e.kind ?? "karaoke",
         flash: e.flash ?? e.kind === undefined, // last-minute one-off → Pop-Up badge
         title: e.title,
+        ...(e.tagline ? { tagline: e.tagline } : {}),
+        ...(e.theme ? { theme: e.theme } : {}),
         ...(e.postponed ? { postponed: true, note: e.note } : {}),
       });
     }

@@ -11,6 +11,7 @@ import {
   formatEventStart,
   KIND_META,
   FLASH_META,
+  THEME_META,
 } from "@/lib/schedule";
 import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
@@ -227,7 +228,11 @@ export default async function Home({
                   ) : (
                     <div
                       key={i}
-                      className="flex items-baseline justify-between gap-3 rounded-lg bg-white/5 border border-white/10 px-4 py-2.5"
+                      className={`flex items-baseline justify-between gap-3 rounded-lg border px-4 py-2.5 ${
+                        e.theme === "christmas"
+                          ? "border-red-400/50 bg-gradient-to-r from-red-700/50 via-red-800/25 to-emerald-700/40"
+                          : "bg-white/5 border-white/10"
+                      }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -258,9 +263,17 @@ export default async function Home({
                           </span>
                         </div>
                         {e.title && (
-                          <p className="text-xs font-semibold text-fuchsia-300">
+                          <p
+                            className={`font-semibold ${
+                              e.theme ? "text-sm text-amber-200" : "text-xs text-fuchsia-300"
+                            }`}
+                          >
+                            {e.theme ? `${THEME_META[e.theme].emoji} ` : ""}
                             {e.title}
                           </p>
+                        )}
+                        {e.tagline && (
+                          <p className="text-xs text-green-200">{e.tagline}</p>
                         )}
                         <p className="text-xs text-purple-300 truncate">
                           {e.venue} · {e.city}

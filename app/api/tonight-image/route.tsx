@@ -7,6 +7,7 @@ import {
   formatEventStart,
   KIND_META,
   FLASH_META,
+  THEME_META,
 } from "@/lib/schedule";
 import { SITE_HOST } from "@/lib/site";
 
@@ -91,9 +92,24 @@ export async function GET(req: Request) {
 
   const venueLogo = await dataUri(venueLogoFile(event.venue));
 
+  // Seasonal look (e.g. Christmas): red/green backdrop, snow, gold accents.
+  const theme = event.theme && !postponed ? THEME_META[event.theme] : null;
+  const glow = postponed ? POSTPONED_ACCENT : theme ? theme.accent : kind.accent;
+  const badgeColor = postponed ? POSTPONED_ACCENT : theme ? theme.gold : kind.accent;
+  // Deterministic "snow": same flakes every render.
+  const flakes = theme
+    ? Array.from({ length: story ? 140 : 110 }, (_, n) => {
+        const r = (k: number) => ((Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+        return { x: r(1), y: r(2), d: 4 + r(3) * 10, o: 0.3 + r(4) * 0.55 };
+      })
+        // keep the flakes off the text column in the middle
+        .filter((f) => f.x < 0.14 || f.x > 0.86 || f.y < 0.04 || f.y > 0.95)
+        .map((f) => ({ ...f, x: f.x * SIZE.width, y: f.y * SIZE.height }))
+    : [];
+
   // Logo badge scales with canvas; story mode gets a bit more room. A
   // postponement adds a reason note, so shrink things to keep it all on-canvas.
-  const badge = story ? 400 : postponed ? 320 : 360;
+  const badge = theme ? (story ? 360 : 250) : story ? 400 : postponed ? 320 : 360;
   const headlineSize = postponed
     ? story ? 150 : 128
     : headline.length > 8
@@ -110,26 +126,45 @@ export async function GET(req: Request) {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background:
-            "radial-gradient(120% 80% at 50% 0%, #9d178f 0%, #46106e 42%, #0a0510 100%)",
+          background: theme
+            ? "radial-gradient(120% 85% at 50% 0%, #c81e1e 0%, #7f1d1d 32%, #123d24 68%, #03120a 100%)"
+            : "radial-gradient(120% 80% at 50% 0%, #9d178f 0%, #46106e 42%, #0a0510 100%)",
           color: "white",
           fontFamily: "sans-serif",
-          padding: story ? "140px 90px" : "80px 80px",
+          padding: story ? "140px 90px" : theme ? "50px 70px" : "80px 80px",
           position: "relative",
         }}
       >
-        {/* Accent glow bar behind the headline */}
+        {flakes.map((f, n) => (
+          <div
+            key={n}
+            style={{
+              position: "absolute",
+              left: f.x,
+              top: f.y,
+              width: f.d,
+              height: f.d,
+              borderRadius: 999,
+              background: `rgba(255,255,255,${f.o})`,
+              display: "flex",
+            }}
+          />
+        ))}
+        {/* Accent glow bar behind the headline (skipped on themed nights: the
+            blur bands visibly on the red/green backdrop) */}
+        {!theme && (
         <div
           style={{
             position: "absolute",
             top: story ? 470 : 250,
             width: 760,
             height: 300,
-            background: `${postponed ? POSTPONED_ACCENT : kind.accent}55`,
+            background: `${glow}55`,
             filter: "blur(120px)",
             display: "flex",
           }}
         />
+        )}
 
         {/* Eyebrow */}
         <div
@@ -138,11 +173,11 @@ export async function GET(req: Request) {
             fontSize: story ? 30 : 28,
             letterSpacing: 10,
             textTransform: "uppercase",
-            color: "#f0abfc",
+            color: theme ? theme.gold : "#f0abfc",
             marginBottom: story ? 36 : 24,
           }}
         >
-          Karaoke Night · {DJ_NAME}
+          {theme ? "Holiday Special" : "Karaoke Night"} · {DJ_NAME}
         </div>
 
         {/* Venue logo on a clean white badge */}
@@ -155,7 +190,7 @@ export async function GET(req: Request) {
             height: badge,
             borderRadius: 999,
             background: "#000000",
-            border: "6px solid rgba(255,255,255,0.18)",
+            border: theme ? `6px solid ${theme.gold}aa` : "6px solid rgba(255,255,255,0.18)",
             boxShadow: "0 30px 90px rgba(0,0,0,0.55)",
           }}
         >
@@ -178,14 +213,14 @@ export async function GET(req: Request) {
             letterSpacing: -4,
             lineHeight: 1,
             marginTop: story ? 60 : 40,
-            textShadow: `0 0 60px ${(postponed ? POSTPONED_ACCENT : kind.accent)}aa`,
+            textShadow: `0 0 60px ${glow}aa`,
           }}
         >
           {headline}
         </div>
 
         {/* Badge row: optional Pop-Up flag + kind (or POSTPONED) */}
-        <div style={{ display: "flex", gap: 16, marginTop: story ? 36 : 24, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 16, marginTop: story ? 48 : 36, alignItems: "center" }}>
           {event.flash && (
             <div
               style={{
@@ -211,9 +246,9 @@ export async function GET(req: Request) {
               fontWeight: 800,
               letterSpacing: 4,
               textTransform: "uppercase",
-              color: postponed ? POSTPONED_ACCENT : kind.accent,
-              border: `3px solid ${postponed ? POSTPONED_ACCENT : kind.accent}88`,
-              background: `${postponed ? POSTPONED_ACCENT : kind.accent}22`,
+              color: badgeColor,
+              border: `3px solid ${badgeColor}88`,
+              background: `${badgeColor}22`,
               borderRadius: 999,
               padding: "10px 30px",
             }}
@@ -228,14 +263,32 @@ export async function GET(req: Request) {
             style={{
               display: "flex",
               textAlign: "center",
-              fontSize: story ? 48 : 42,
-              fontWeight: 700,
-              color: "#ffffff",
-              marginTop: story ? 44 : 30,
-              maxWidth: 860,
+              fontSize: theme ? (story ? 100 : 76) : story ? 48 : 42,
+              fontWeight: theme ? 900 : 700,
+              letterSpacing: theme ? -2 : 0,
+              lineHeight: 1.05,
+              color: theme ? theme.gold : "#ffffff",
+              textShadow: theme ? `0 0 40px ${theme.accent}` : undefined,
+              marginTop: story ? 44 : theme ? 26 : 30,
+              maxWidth: 920,
             }}
           >
             {event.title}
+          </div>
+        )}
+        {event.tagline && (
+          <div
+            style={{
+              display: "flex",
+              textAlign: "center",
+              fontSize: story ? 46 : 36,
+              fontWeight: 700,
+              color: "#bbf7d0",
+              marginTop: story ? 20 : 12,
+              maxWidth: 920,
+            }}
+          >
+            {event.tagline}
           </div>
         )}
 
@@ -243,10 +296,10 @@ export async function GET(req: Request) {
         <div
           style={{
             display: "flex",
-            fontSize: story ? 56 : 48,
+            fontSize: story ? 56 : theme ? 40 : 48,
             fontWeight: 700,
-            color: "#f5d0fe",
-            marginTop: story ? 40 : 26,
+            color: theme ? "#ffffff" : "#f5d0fe",
+            marginTop: story ? 40 : theme ? 22 : 26,
           }}
         >
           {event.venue} · {event.city}
@@ -272,9 +325,9 @@ export async function GET(req: Request) {
           <div
             style={{
               display: "flex",
-              fontSize: story ? 72 : 60,
+              fontSize: story ? 72 : theme ? 52 : 60,
               fontWeight: 900,
-              color: "#f5b642",
+              color: theme ? theme.gold : "#f5b642",
               marginTop: story ? 24 : 14,
             }}
           >
@@ -289,8 +342,8 @@ export async function GET(req: Request) {
             fontSize: story ? 40 : 34,
             fontWeight: 700,
             letterSpacing: 2,
-            color: "#f0abfc",
-            marginTop: story ? 70 : 46,
+            color: theme ? "#fecaca" : "#f0abfc",
+            marginTop: story ? 70 : theme ? 28 : 46,
           }}
         >
           {SITE}
