@@ -8,7 +8,8 @@ import { useEffect, useRef } from "react";
  * It only takes off again when the mouse comes close (or a finger taps near it on a phone),
  * then flutters to another perch on screen. While perched it flutters, then folds its wings shut (side view)
  * and turns to look one way and the other, opening up again now and then. Easter egg: now and then it flies off the page to hide,
- * and sneaks back in a little later wherever the reader has scrolled to. Hidden for people who ask for reduced motion.
+ * and sneaks back in a few seconds later wherever the reader has scrolled to. Scare the same one a third time and it
+ * catches fire, flails, then tumbles down the screen burning and fades out, and a new butterfly flies in. Hidden for people who ask for reduced motion.
  */
 export function Butterfly() {
   const el = useRef<HTMLDivElement>(null);
@@ -27,6 +28,7 @@ export function Butterfly() {
     let raf = 0;
     let hideTimer = 0;
     let flights = 0;
+    let scares = 0;
     let restTimers: number[] = [];
 
     // perched routine: open and flutter a little, fold shut, look left and right, open again, repeat
@@ -36,13 +38,14 @@ export function Butterfly() {
       restTimers = [];
       node.dataset.face = "right";
       node.style.transition = "opacity 0.5s";
+      art.style.transition = "";
     };
     const restCycle = () => {
       node.dataset.state = "resting";
       later(fold, 2500 + Math.random() * 2500);
     };
     const fold = () => {
-      node.style.transition = "transform 0.6s ease, opacity 0.5s";
+      art.style.transition = "transform 0.6s ease";
       angle = -6 + Math.random() * 12; // sit nearly upright on the edge
       place();
       node.dataset.state = "folded";
@@ -56,8 +59,10 @@ export function Butterfly() {
       later(look, 1800 + Math.random() * 1600);
     };
 
+    const art = node.querySelector("svg") as SVGSVGElement;
     const place = () => {
-      node.style.transform = `translate3d(${x - SIZE / 2}px, ${y - SIZE / 2}px, 0) rotate(${angle}deg)`;
+      node.style.transform = `translate3d(${x - SIZE / 2}px, ${y - SIZE / 2}px, 0)`;
+      art.style.transform = `rotate(${angle}deg)`;
     };
 
     // where to sit on a perch: along its top edge, in page coordinates
@@ -181,7 +186,7 @@ export function Butterfly() {
         hidden = true;
         clearRest();
         node.dataset.state = "resting";
-        hideTimer = window.setTimeout(comeBack, 15000 + Math.random() * 25000);
+        hideTimer = window.setTimeout(comeBack, 4000 + Math.random() * 5000);
       }, false);
     };
 
@@ -196,9 +201,65 @@ export function Butterfly() {
       goPerch(next);
     };
 
+    // third scare: it flips over, tumbles down the screen and fades out, then a new one comes in
+    const die = () => {
+      clearRest();
+      flying = true;
+      perch = null;
+      node.dataset.state = "dead";
+      node.style.transition = "none";
+      art.style.transition = "none";
+      const BURN = 650; // flails in place on fire before it drops
+      const start = performance.now() + BURN;
+      const flail = (now: number) => {
+        if (now < start) {
+          angle = Math.sin(now / 45) * 25;
+          x += Math.sin(now / 33) * 0.8;
+          place();
+          raf = requestAnimationFrame(flail);
+        } else {
+          last = now;
+          raf = requestAnimationFrame(fall);
+        }
+      };
+      const drift = (Math.random() - 0.5) * 1.2;
+      const spin = Math.random() < 0.5 ? -1 : 1;
+      let vy = -2.5; // a little hop before it drops
+      let last = 0;
+      const fall = (now: number) => {
+        const t = now - start;
+        const dt = Math.min(32, now - last) / 16;
+        last = now;
+        vy += 0.45 * dt;
+        y += vy * dt;
+        x += (drift + Math.sin(t / 90) * 0.6) * dt;
+        angle += ((180 * spin - angle) * 0.08 + Math.sin(t / 70) * 2) * dt;
+        node.style.opacity = String(Math.max(0, 1 - Math.max(0, t - 800) / 700));
+        place();
+        if (t < 1500 && y < scrollY + innerHeight + 80) raf = requestAnimationFrame(fall);
+        else {
+          flying = false;
+          hidden = true;
+          node.dataset.state = "resting";
+          angle = 0;
+          hideTimer = window.setTimeout(() => {
+            node.style.opacity = "1";
+            node.style.transition = "opacity 0.5s";
+            comeBack();
+          }, 1800 + Math.random() * 1200);
+        }
+      };
+      raf = requestAnimationFrame(flail);
+    };
+
     const takeOff = () => {
       if (flying || hidden) return;
       flights += 1;
+      scares += 1;
+      if (scares >= 3) {
+        scares = 0;
+        return die();
+      }
       // about one take-off in four (never the first) it leaves to hide instead
       if (flights > 1 && Math.random() < 0.25) return hide();
       const next = pickPerch();
@@ -288,6 +349,17 @@ export function Butterfly() {
           </g>
         </g>
       </svg>
+      {/* only shown when it dies: layered flames that flicker, plus a few embers */}
+      <span className="bf-flame" aria-hidden>
+        <svg viewBox="0 0 40 60" className="size-full overflow-visible">
+          <path className="bf-flame-outer" d="M20 59 C 6 58, 1 46, 6 34 C 9 27, 8 20, 13 12 C 14 20, 18 22, 19 16 C 20 9, 24 4, 27 0 C 27 10, 34 16, 36 27 C 39 40, 35 57, 20 59 Z" fill="#f97316" />
+          <path className="bf-flame-mid" d="M20 58 C 10 57, 7 48, 10 39 C 12 33, 13 29, 16 24 C 17 30, 20 31, 21 26 C 22 21, 24 18, 26 15 C 27 23, 32 29, 32 38 C 33 49, 29 57, 20 58 Z" fill="#fb923c" />
+          <path className="bf-flame-core" d="M20 57 C 14 56, 12 50, 14 45 C 15 41, 17 39, 18 35 C 20 39, 22 39, 23 36 C 25 40, 28 44, 27 49 C 26 54, 24 57, 20 57 Z" fill="#fde047" />
+        </svg>
+        <i className="bf-ember" />
+        <i className="bf-ember" />
+        <i className="bf-ember" />
+      </span>
     </div>
   );
 }
