@@ -18,6 +18,7 @@ import SubmitButton from "./submit-button";
 import Footer, { VENMO } from "./footer";
 import TipOption from "./tip-option";
 import TopSongsLink from "./top-songs-link";
+import { Butterfly } from "./butterfly";
 import { fastPassNote, tipAmountFrom } from "@/lib/fast-pass";
 // import LiveReel from "./live-reel"; // reel temporarily hidden — restore with the block below
 
@@ -127,6 +128,7 @@ export default async function Home({
     const stats = await getFlyerStats();
     return (
       <main className="flex-1 flex flex-col items-center p-6 pt-12 bg-gradient-to-b from-purple-950 via-fuchsia-900 to-black text-white">
+        <Butterfly />
         <div className="w-full max-w-md text-center">
           <Image
             src="/djmc-logo.png"
@@ -134,13 +136,14 @@ export default async function Home({
             width={240}
             height={240}
             priority
+            data-perch
             className="mx-auto mb-6 h-56 w-56 drop-shadow-[0_10px_30px_rgba(236,72,153,0.45)]"
           />
 
           <p className="text-xs uppercase tracking-[0.35em] text-fuchsia-300 mb-1">
             Karaoke Night
           </p>
-          <h1 className="text-5xl font-extrabold tracking-tight mb-3">
+          <h1 data-perch className="text-5xl font-extrabold tracking-tight mb-3">
             with <span className="text-fuchsia-400">DJ MC</span>
           </h1>
 
@@ -381,6 +384,7 @@ export default async function Home({
 
   return (
     <main className="flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-purple-950 via-fuchsia-900 to-black text-white">
+      <Butterfly />
       <div className="w-full max-w-sm">
         {knownName && (
           <a
@@ -397,6 +401,7 @@ export default async function Home({
           width={180}
           height={180}
           priority
+          data-perch
           className="mx-auto mb-4 h-40 w-40 drop-shadow-[0_8px_24px_rgba(236,72,153,0.35)]"
         />
 
@@ -410,10 +415,10 @@ export default async function Home({
           </span>
         </div>
 
-        <h1 className="text-4xl font-bold tracking-tight text-center mb-2">
+        <h1 data-perch className="text-4xl font-bold tracking-tight text-center mb-2">
           {knownName ? `Hey, ${knownName}` : "Get on the mic"}
         </h1>
-        <p className={`text-center text-purple-200 ${knownName ? "mb-3" : "mb-8"}`}>
+        <p data-perch className={`text-center text-purple-200 ${knownName ? "mb-3" : "mb-8"}`}>
           {knownName
             ? "Queue up another song."
             : "Drop your name and song. We'll call you up."}

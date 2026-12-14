@@ -24,3 +24,22 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* butterfly (components/butterfly.tsx): wings fold toward the body to flap */
+.butterfly { will-change: transform; }
+.butterfly .bf-wing { transform-box: view-box; transform-origin: 32px 32px; }
+.butterfly[data-state="flying"] .bf-wing { animation: bf-flap 0.16s ease-in-out infinite alternate; }
+.butterfly[data-state="resting"] .bf-wing { animation: bf-rest 5s ease-in-out infinite; }
+@keyframes bf-flap { from { transform: scaleX(1); } to { transform: scaleX(0.18); } }
+@keyframes bf-rest { 0%, 55%, 100% { transform: scaleX(1); } 70% { transform: scaleX(0.3); } 85% { transform: scaleX(0.85); } }
+
+/* butterfly at rest: fold shut into a side view, and turn to look the other way */
+.butterfly .bf-top, .butterfly .bf-side, .butterfly .bf-face, .butterfly .bf-side-wings { transform-box: view-box; transform-origin: 32px 34px; }
+.butterfly .bf-top, .butterfly .bf-side { transition: transform 0.35s ease, opacity 0.3s ease; }
+.butterfly .bf-face { transition: transform 0.3s ease; }
+.butterfly .bf-side { opacity: 0; transform: scaleY(0.1); }
+.butterfly[data-state="folded"] .bf-top { opacity: 0; transform: scaleX(0.05); }
+.butterfly[data-state="folded"] .bf-side { opacity: 1; transform: scaleY(1); transition-delay: 0.12s; }
+.butterfly[data-face="left"] .bf-face { transform: scaleX(-1); }
+.butterfly[data-state="folded"] .bf-side-wings { animation: bf-breathe 3.4s ease-in-out infinite; }
+@keyframes bf-breathe { 0%, 70%, 100% { transform: scaleX(1); } 82% { transform: scaleX(0.8) skewX(-4deg); } }
