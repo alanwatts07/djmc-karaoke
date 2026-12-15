@@ -309,7 +309,16 @@ export function Butterfly({ tour, follow = false }: { tour?: string; follow?: bo
       if (e.pointerType === "mouse" && !flying && near(e.clientX, e.clientY, 70)) takeOff();
     };
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" && !flying && near(e.clientX, e.clientY, 60)) takeOff();
+      if (e.pointerType !== "mouse" && !flying && near(e.clientX, e.clientY, 60)) {
+        takeOff();
+        // the tap was for the butterfly: don't also press the button or link it was sitting on
+        const swallow = (c: Event) => {
+          c.preventDefault();
+          c.stopPropagation();
+        };
+        addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => removeEventListener("click", swallow, { capture: true }), 700);
+      }
     };
     const onResize = () => {
       if (perch && !flying) {
