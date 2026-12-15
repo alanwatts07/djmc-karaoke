@@ -44,13 +44,64 @@ function sortActiveSongs(songs: PublicSinger[]): PublicSinger[] {
   });
 }
 
-function formatNightLabel(n: PublicNight): string {
-  if (n.name) return n.name;
+// Night heading: the night's name (if the host gave it one) plus the date.
+function formatNightDate(n: PublicNight): string {
   return new Date(n.ended_at).toLocaleDateString(undefined, {
     weekday: "short",
     month: "short",
     day: "numeric",
+    year: new Date(n.ended_at).getFullYear() === new Date().getFullYear() ? undefined : "numeric",
   });
+}
+
+const OLDER_NIGHTS_SHOWN = 3;
+
+// A song from a past night: easy to read, marked sung or not, with a one-tap "sing it again".
+function PastRow({
+  song,
+  mainName,
+  canAdd,
+}: {
+  song: PublicSinger;
+  mainName?: string;
+  canAdd: boolean;
+}) {
+  const sung = song.status === "done";
+  return (
+    <li
+      className={[
+        "flex items-center gap-3 rounded-lg px-3 py-2.5",
+        sung ? "bg-black/30 text-white/90" : "bg-black/15 text-white/55",
+      ].join(" ")}
+    >
+      <span
+        className={[
+          "shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full text-sm font-bold",
+          sung ? "bg-emerald-500/30 text-emerald-300" : "border border-white/20 text-white/40",
+        ].join(" ")}
+        aria-hidden
+      >
+        {sung ? "✓" : "–"}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block truncate italic">{song.song}</span>
+        <span className="block truncate text-xs not-italic text-white/50">
+          {!sung && "Didn't get called"}
+          {!sung && mainName && song.stage_name !== mainName && " · "}
+          {mainName && song.stage_name !== mainName && `as ${song.stage_name}`}
+        </span>
+      </span>
+      {canAdd && (
+        <Link
+          href={`/?add=1&song=${encodeURIComponent(song.song)}`}
+          className="shrink-0 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1 no-underline"
+          title="Sign up with this song again"
+        >
+          ↻ Again
+        </Link>
+      )}
+    </li>
+  );
 }
 
 function SetlistRow({
@@ -365,6 +416,25 @@ export default function SongsView({
     return best;
   })();
 
+  const [showAllNights, setShowAllNights] = useState(false);
+  const pastSongs = songs.filter((s) => s.night_id);
+  const pastSung = pastSongs.filter((s) => s.status === "done");
+  // Their go-to: the song they've actually sung most (only worth showing if it's more than once).
+  const goTo = (() => {
+    const counts = new Map<string, { song: string; n: number }>();
+    for (const s of pastSung) {
+      const key = s.song.trim().toLowerCase();
+      const c = counts.get(key) ?? { song: s.song, n: 0 };
+      c.n += 1;
+      counts.set(key, c);
+    }
+    let best: { song: string; n: number } | null = null;
+    for (const c of counts.values()) if (c.n > 1 && (!best || c.n > best.n)) best = c;
+    return best;
+  })();
+  const visibleNights = showAllNights ? sortedPastNights : sortedPastNights.slice(0, OLDER_NIGHTS_SHOWN);
+  const hiddenNights = sortedPastNights.length - visibleNights.length;
+
   const activeDoneCount = activeSongs.filter((s) => s.status === "done").length;
   const activeUpcomingCount = activeSongs.length - activeDoneCount;
   const totalPastSongs = songs.length - activeSongs.length;
@@ -436,36 +506,70 @@ export default function SongsView({
           </div>
         )}
 
-        {/* Past nights — read-only, locked rows */}
-        {sortedPastNights.map((n) => {
-          const nightSongs = pastByNight.get(n.id) ?? [];
-          return (
-            <div key={n.id} className="mt-8">
-              <div className="flex items-baseline justify-between mb-2">
-                <p className="text-xs uppercase tracking-widest text-white/50">
-                  {formatNightLabel(n)}
-                </p>
-                <p className="text-xs text-white/40">
-                  {nightSongs.length} song{nightSongs.length === 1 ? "" : "s"}
+        {/* Past nights: their karaoke history, newest first */}
+        {sortedPastNights.length > 0 && (
+          <section className="mt-10" aria-labelledby="history">
+            <h2 id="history" className="text-xl font-bold tracking-tight">
+              Your karaoke history
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-center">
+              <div className="rounded-lg bg-black/30 py-3">
+                <p className="text-2xl font-bold">{pastSung.length}</p>
+                <p className="text-[11px] uppercase tracking-wider text-white/50">
+                  song{pastSung.length === 1 ? "" : "s"} sung
                 </p>
               </div>
-              <ul className="space-y-1.5">
-                {nightSongs.map((s) => (
-                  <SetlistRow
-                    key={s.id}
-                    song={s}
-                    mainName={usualName}
-                    onEdit={async () => {}}
-                    onDelete={async () => {}}
-                    onEnterEdit={() => {}}
-                    onLeaveEdit={() => {}}
-                    readOnly
-                  />
-                ))}
-              </ul>
+              <div className="rounded-lg bg-black/30 py-3">
+                <p className="text-2xl font-bold">{sortedPastNights.length}</p>
+                <p className="text-[11px] uppercase tracking-wider text-white/50">
+                  night{sortedPastNights.length === 1 ? "" : "s"} out
+                </p>
+              </div>
             </div>
-          );
-        })}
+            {goTo && (
+              <p className="mt-2 rounded-lg bg-black/30 px-3 py-2.5 text-sm text-white/80">
+                Your go-to: <span className="italic text-white">{goTo.song}</span>{" "}
+                <span className="text-white/50">({goTo.n} times)</span>
+              </p>
+            )}
+
+            {visibleNights.map((n) => {
+              const nightSongs = pastByNight.get(n.id) ?? [];
+              const sungCount = nightSongs.filter((x) => x.status === "done").length;
+              return (
+                <div key={n.id} className="mt-6">
+                  <div className="flex items-baseline justify-between gap-3 mb-2">
+                    <p className="text-xs uppercase tracking-widest text-white/60 truncate">
+                      {n.name ? `${n.name} · ${formatNightDate(n)}` : formatNightDate(n)}
+                    </p>
+                    <p className="shrink-0 text-xs text-white/40">
+                      {sungCount} sung
+                    </p>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {nightSongs.map((x) => (
+                      <PastRow key={x.id} song={x} mainName={usualName} canAdd={sessionOpen} />
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+
+            {hiddenNights > 0 && (
+              <button
+                onClick={() => setShowAllNights(true)}
+                className="mt-4 w-full rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 py-2.5 text-sm font-medium text-white/80"
+              >
+                Show {hiddenNights} older night{hiddenNights === 1 ? "" : "s"}
+              </button>
+            )}
+            {sessionOpen && (
+              <p className="mt-3 text-center text-xs text-white/45">
+                Tap ↻ Again to sign up with an old favorite.
+              </p>
+            )}
+          </section>
+        )}
 
         <div className="mt-8 flex flex-col items-center gap-2">
           {sessionOpen ? (

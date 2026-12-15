@@ -101,9 +101,9 @@ async function submit(formData: FormData) {
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; rename?: string; add?: string }>;
+  searchParams: Promise<{ error?: string; rename?: string; add?: string; song?: string }>;
 }) {
-  const { error, rename, add } = await searchParams;
+  const { error, rename, add, song: againSong } = await searchParams;
 
   // Look up the cookie FIRST — we need knownName for both the closed-state
   // setlist link and the open-state form pre-fill.
@@ -462,6 +462,8 @@ export default async function Home({
               name="song"
               required
               maxLength={120}
+              // "↻ Again" on the setlist page fills in an old song
+              defaultValue={againSong?.slice(0, 120)}
               autoComplete="off"
               className="w-full rounded-lg bg-white/10 border border-white/20 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400"
               placeholder="Artist - Song title"
