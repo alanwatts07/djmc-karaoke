@@ -76,6 +76,14 @@ export default async function PosterPage({
           >
             ⬇ Download poster (prints on 8.5×11)
           </a>
+          <a
+            href={`/api/print-pdf?which=${version.key || "poster"}`}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full text-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors px-5 py-3 font-semibold"
+          >
+            🖨 PDF for the print shop
+          </a>
           {version.print && (
             <a
               href={version.print}
