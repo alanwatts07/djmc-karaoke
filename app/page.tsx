@@ -128,7 +128,7 @@ export default async function Home({
     const stats = await getFlyerStats();
     return (
       <main className="flex-1 flex flex-col items-center p-6 pt-12 bg-gradient-to-b from-purple-950 via-fuchsia-900 to-black text-white">
-        <Butterfly />
+        <Butterfly tour="[data-tour]" follow />
         <div className="w-full max-w-md text-center">
           <Image
             src="/djmc-logo.png"
@@ -386,7 +386,7 @@ export default async function Home({
 
   return (
     <main className="flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-purple-950 via-fuchsia-900 to-black text-white">
-      <Butterfly />
+      <Butterfly tour="[data-tour]" follow />
       <div className="w-full max-w-sm">
         {knownName && (
           <a

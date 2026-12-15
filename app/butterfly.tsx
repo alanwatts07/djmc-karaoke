@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
  * and sneaks back in a few seconds later wherever the reader has scrolled to. Chase it off the page twice and the next
  * scare sets it on fire instead: it flails, then tumbles down the screen burning and fades out, and a new butterfly flies in. Hidden for people who ask for reduced motion.
  */
-export function Butterfly() {
+export function Butterfly({ tour, follow = false }: { tour?: string; follow?: boolean } = {}) {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -170,10 +170,39 @@ export function Butterfly() {
       raf = requestAnimationFrame(step);
     };
 
+    // optional tour: a while after landing it flies down the page to each element matching `tour`
+    // (one by one, even below the screen) to show off what's there
+    const toured = new Set<Element>();
+    let tourTimer = 0;
+    const nextTour = () => {
+      if (!tour) return;
+      const next = [...document.querySelectorAll(tour)].find((e) => !toured.has(e) && e.getBoundingClientRect().width > 0);
+      if (!next) return;
+      tourTimer = window.setTimeout(() => {
+        if (flying || hidden) return nextTour();
+        toured.add(next);
+        goPerch({ el: next, fx: 0.3 + Math.random() * 0.4 });
+      }, toured.size ? 6000 + Math.random() * 3000 : 4500 + Math.random() * 2000);
+    };
+
     const land = (p: Perch) => {
       perch = p;
       flying = false;
       restCycle();
+      clearTimeout(tourTimer);
+      nextTour();
+    };
+
+    // optional follow: when the reader scrolls its perch away, it flies to something they can see
+    let followTimer = 0;
+    const onScroll = () => {
+      if (!follow) return;
+      clearTimeout(followTimer);
+      followTimer = window.setTimeout(() => {
+        if (flying || hidden || !perch || onScreen(perch.el)) return;
+        const next = pickPerch();
+        if (next) goPerch(next);
+      }, 700);
     };
 
     const goPerch = (p: Perch) => flyTo(() => spot(p), () => land(p));
@@ -303,8 +332,12 @@ export function Butterfly() {
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", onDown, { passive: true });
     addEventListener("resize", onResize);
+    addEventListener("scroll", onScroll, { passive: true });
     return () => {
       clearTimeout(timer);
+      clearTimeout(tourTimer);
+      clearTimeout(followTimer);
+      removeEventListener("scroll", onScroll);
       clearTimeout(hideTimer);
       clearRest();
       cancelAnimationFrame(raf);
@@ -312,7 +345,7 @@ export function Butterfly() {
       removeEventListener("pointerdown", onDown);
       removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [tour, follow]);
 
   return (
     <div ref={el} aria-hidden data-state="resting" data-face="right" className="butterfly pointer-events-none absolute left-0 top-0 z-30 size-14 opacity-0 transition-opacity duration-500">
