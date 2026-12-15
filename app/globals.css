@@ -24,38 +24,3 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-
-/* butterfly (components/butterfly.tsx): wings fold toward the body to flap */
-.butterfly { will-change: transform; }
-.butterfly .bf-wing { transform-box: view-box; transform-origin: 32px 32px; }
-.butterfly[data-state="flying"] .bf-wing { animation: bf-flap 0.16s ease-in-out infinite alternate; }
-.butterfly[data-state="resting"] .bf-wing { animation: bf-rest 5s ease-in-out infinite; }
-@keyframes bf-flap { from { transform: scaleX(1); } to { transform: scaleX(0.18); } }
-@keyframes bf-rest { 0%, 55%, 100% { transform: scaleX(1); } 70% { transform: scaleX(0.3); } 85% { transform: scaleX(0.85); } }
-
-/* butterfly at rest: fold shut into a side view, and turn to look the other way */
-.butterfly .bf-top, .butterfly .bf-side, .butterfly .bf-face, .butterfly .bf-side-wings { transform-box: view-box; transform-origin: 32px 34px; }
-.butterfly .bf-top, .butterfly .bf-side { transition: transform 0.35s ease, opacity 0.3s ease; }
-.butterfly .bf-face { transition: transform 0.3s ease; }
-.butterfly .bf-side { opacity: 0; transform: scaleY(0.1); }
-.butterfly[data-state="folded"] .bf-top, .butterfly[data-state="dead"] .bf-top { opacity: 0; transform: scaleX(0.05); }
-.butterfly[data-state="folded"] .bf-side, .butterfly[data-state="dead"] .bf-side { opacity: 1; transform: scaleY(1); transition-delay: 0.12s; }
-.butterfly[data-face="left"] .bf-face { transform: scaleX(-1); }
-.butterfly[data-state="folded"] .bf-side-wings { animation: bf-breathe 3.4s ease-in-out infinite; }
-@keyframes bf-breathe { 0%, 70%, 100% { transform: scaleX(1); } 82% { transform: scaleX(0.8) skewX(-4deg); } }
-
-/* butterfly on fire (the third-scare easter egg): flames stay upright while the body tumbles */
-.butterfly svg { transform-origin: 50% 50%; }
-.butterfly[data-state="dead"] > svg { filter: brightness(0.5) saturate(0.4) sepia(0.4); transition: filter 0.5s; }
-.butterfly .bf-flame { position: absolute; left: 50%; bottom: 30%; width: 70%; height: 95%; transform: translateX(-50%) scale(0); transform-origin: 50% 100%; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 6px rgb(249 115 22 / 0.9)); transition: transform 0.25s ease-out, opacity 0.2s; }
-.butterfly[data-state="dead"] .bf-flame { transform: translateX(-50%) scale(1); opacity: 1; }
-.butterfly .bf-flame path { transform-box: view-box; transform-origin: 20px 58px; }
-.butterfly[data-state="dead"] .bf-flame-outer { animation: bf-flicker 0.18s ease-in-out infinite alternate; }
-.butterfly[data-state="dead"] .bf-flame-mid { animation: bf-flicker 0.13s ease-in-out infinite alternate-reverse; }
-.butterfly[data-state="dead"] .bf-flame-core { animation: bf-flicker 0.1s ease-in-out infinite alternate; }
-@keyframes bf-flicker { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(0.92, 1.12) skewX(3deg); } }
-.butterfly .bf-ember { position: absolute; bottom: 30%; left: 50%; width: 3px; height: 3px; border-radius: 50%; background: #fdba74; opacity: 0; }
-.butterfly[data-state="dead"] .bf-ember { animation: bf-ember 0.9s ease-out infinite; }
-.butterfly[data-state="dead"] .bf-ember:nth-of-type(2) { animation-delay: 0.3s; margin-left: -8px; }
-.butterfly[data-state="dead"] .bf-ember:nth-of-type(3) { animation-delay: 0.6s; margin-left: 7px; }
-@keyframes bf-ember { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(6px, -38px); } }

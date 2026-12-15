@@ -1,5 +1,7 @@
 "use client";
 
+import "./butterfly.css";
+
 import { useEffect, useRef } from "react";
 
 /**
@@ -238,14 +240,19 @@ export function Butterfly() {
         place();
         if (t < 1500 && y < scrollY + innerHeight + 80) raf = requestAnimationFrame(fall);
         else {
+          // gone for good: invisible, upright again and parked off the side of the page until the new one comes in
           flying = false;
           hidden = true;
+          node.style.opacity = "0";
           node.dataset.state = "resting";
           angle = 0;
+          x = scrollX - 100;
+          y = scrollY + innerHeight / 2;
+          place();
           hideTimer = window.setTimeout(() => {
-            node.style.opacity = "1";
-            node.style.transition = "opacity 0.5s";
             comeBack();
+            node.style.transition = "opacity 0.5s";
+            node.style.opacity = "1";
           }, 1800 + Math.random() * 1200);
         }
       };
