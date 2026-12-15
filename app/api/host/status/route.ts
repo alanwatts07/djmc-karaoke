@@ -53,6 +53,13 @@ export async function POST(req: Request) {
       .update({ finished_singing_at: nowIso })
       .eq("id", id)
       .is("finished_singing_at", null);
+    // Hitting Done without "Now singing" first still means they sang. Without a start
+    // time the stats and leaderboards treated those songs as never sung.
+    await db
+      .from("singers")
+      .update({ started_singing_at: nowIso })
+      .eq("id", id)
+      .is("started_singing_at", null);
   }
 
   const { error } = await db.from("singers").update({ status }).eq("id", id);
