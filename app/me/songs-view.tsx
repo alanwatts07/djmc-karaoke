@@ -540,7 +540,7 @@ export default function SongsView({
                 <div key={n.id} className="mt-6">
                   <div className="flex items-baseline justify-between gap-3 mb-2">
                     <p className="text-xs uppercase tracking-widest text-white/60 truncate">
-                      {n.name ? `${n.name} · ${formatNightDate(n)}` : formatNightDate(n)}
+                      {n.name ? (/\d{4}/.test(n.name) ? n.name : `${n.name} · ${formatNightDate(n)}`) : formatNightDate(n)}
                     </p>
                     <p className="shrink-0 text-xs text-white/40">
                       {sungCount} sung

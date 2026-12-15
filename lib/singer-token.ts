@@ -35,4 +35,21 @@ export async function ensureSingerToken(): Promise<string> {
   return token;
 }
 
+// "This is me" on a singer's page: point this phone at that singer's token,
+// so /me and the sign-up form treat the phone as theirs. No login on purpose;
+// the host can spot anyone pretending to be someone else.
+export async function setSingerToken(token: string): Promise<void> {
+  if (!UUID_RE.test(token)) return;
+  const store = await cookies();
+  store.set({
+    name: COOKIE,
+    value: token,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: MAX_AGE,
+  });
+}
+
 export const SINGER_COOKIE_NAME = COOKIE;

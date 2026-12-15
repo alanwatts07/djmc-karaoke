@@ -13,3 +13,15 @@ export default function TopSongsLink({ className = "" }: { className?: string })
     </Link>
   );
 }
+
+// "Find your songs": everyone's karaoke history, open or closed.
+export function FindSingerLink({ className = "" }: { className?: string }) {
+  return (
+    <Link
+      href="/singers"
+      className={`flex items-center justify-center gap-2 w-full rounded-lg border border-cyan-300/40 bg-cyan-400/10 hover:bg-cyan-400/20 py-3 font-semibold text-white no-underline transition ${className}`}
+    >
+      🎤 Find your songs from past nights
+    </Link>
+  );
+}
