@@ -17,7 +17,8 @@ import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
 import Footer, { VENMO } from "./footer";
 import TipOption from "./tip-option";
-import TopSongsLink, { DuetLink, FindSingerLink } from "./top-songs-link";
+import TopSongsLink, { ChristmasLink, DuetLink, FindSingerLink } from "./top-songs-link";
+import { christmasSoon } from "@/lib/christmas";
 import { Butterfly } from "./butterfly";
 import { fastPassNote, tipAmountFrom } from "@/lib/fast-pass";
 import LiveReel from "./live-reel";
@@ -292,6 +293,7 @@ export default async function Home({
             );
           })()}
 
+          {christmasSoon() && <ChristmasLink className="mb-3" />}
           <TopSongsLink className="mb-3" />
           <DuetLink className="mb-3" />
           <FindSingerLink className="mb-8" />
@@ -492,7 +494,8 @@ export default async function Home({
           <SubmitButton />
         </form>
 
-        <DuetLink className="mt-6" />
+        {christmasSoon() && <ChristmasLink className="mt-6" />}
+        <DuetLink className={christmasSoon() ? "mt-3" : "mt-6"} />
         <TopSongsLink className="mt-3" />
         <FindSingerLink className="mt-3" />
 

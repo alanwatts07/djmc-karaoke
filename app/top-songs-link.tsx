@@ -30,6 +30,20 @@ export function FindSingerLink({ className = "" }: { className?: string }) {
   );
 }
 
+// "Need a Christmas song?": only shown the week of a Christmas-themed night (see lib/christmas.ts).
+export function ChristmasLink({ className = "" }: { className?: string }) {
+  return (
+    <Link
+      data-perch
+      data-tour
+      href="/christmas"
+      className={`flex items-center justify-center gap-2 w-full rounded-lg px-4 text-center leading-snug border border-red-400/50 bg-red-500/15 hover:bg-red-500/25 py-3 font-semibold text-white no-underline transition ${className}`}
+    >
+      🎄 Need a Christmas song?
+    </Link>
+  );
+}
+
 // "Need a duet idea?": classic duets for two friends, and songs DJ MC will sing with you.
 export function DuetLink({ className = "" }: { className?: string }) {
   return (
