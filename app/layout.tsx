@@ -73,7 +73,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* clips anything past the screen edges (the butterfly waiting off-screen) so phones never scroll sideways */}
+        <div className="relative flex flex-1 flex-col overflow-x-clip">{children}</div>
+      </body>
     </html>
   );
 }

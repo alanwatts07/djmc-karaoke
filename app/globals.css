@@ -27,4 +27,4 @@ body {
 
 /* never scroll sideways: the butterfly waits just off the screen edge when it flies in or hides */
 html, body { overflow-x: clip; }
-body { position: relative; } /* so the butterfly is clipped by the body too */
+body { position: relative; } /* so the butterfly is clipped by the body too (iPhone Safari ignores the page-level clip) */
