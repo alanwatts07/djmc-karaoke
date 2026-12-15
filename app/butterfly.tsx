@@ -10,8 +10,8 @@ import { useEffect, useRef } from "react";
  * It only takes off again when the mouse comes close (or a finger taps near it on a phone),
  * then flutters to another perch on screen. While perched it flutters, then folds its wings shut (side view)
  * and turns to look one way and the other, opening up again now and then. Easter egg: now and then it flies off the page to hide,
- * and sneaks back in a few seconds later wherever the reader has scrolled to. Scare the same one a third time and it
- * catches fire, flails, then tumbles down the screen burning and fades out, and a new butterfly flies in. Hidden for people who ask for reduced motion.
+ * and sneaks back in a few seconds later wherever the reader has scrolled to. Chase it off the page twice and the next
+ * scare sets it on fire instead: it flails, then tumbles down the screen burning and fades out, and a new butterfly flies in. Hidden for people who ask for reduced motion.
  */
 export function Butterfly() {
   const el = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function Butterfly() {
     let raf = 0;
     let hideTimer = 0;
     let flights = 0;
-    let scares = 0;
+    let hides = 0; // times it has been chased off the page and come back
     let restTimers: number[] = [];
 
     // perched routine: open and flutter a little, fold shut, look left and right, open again, repeat
@@ -180,6 +180,7 @@ export function Butterfly() {
 
     // fly off past the nearest side edge and wait out of sight
     const hide = () => {
+      hides += 1;
       const side = x - scrollX < innerWidth / 2 ? -80 : innerWidth + 80;
       const out = { x: scrollX + side, y: y - 120 - Math.random() * 200 };
       perch = null;
@@ -262,9 +263,9 @@ export function Butterfly() {
     const takeOff = () => {
       if (flying || hidden) return;
       flights += 1;
-      scares += 1;
-      if (scares >= 3) {
-        scares = 0;
+      // chased off the page twice already: this time it doesn't get away, it burns
+      if (hides >= 2) {
+        hides = 0;
         return die();
       }
       // about one take-off in four (never the first) it leaves to hide instead
