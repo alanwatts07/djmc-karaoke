@@ -585,7 +585,7 @@ export default function SongsView({
               href="/duet"
               className="w-full text-center rounded-lg border border-pink-300/40 bg-pink-400/10 hover:bg-pink-400/20 font-semibold py-3 text-white no-underline transition"
             >
-              🎶 Want to duet with DJ MC?
+              🎶 Need a duet idea?
             </Link>
           ) : (
             <div className="w-full text-center rounded-lg bg-white/10 text-white/60 font-semibold text-base py-3 cursor-not-allowed">

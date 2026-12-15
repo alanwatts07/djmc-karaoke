@@ -26,14 +26,14 @@ export function FindSingerLink({ className = "" }: { className?: string }) {
   );
 }
 
-// "Duet with DJ MC": the songs the host will sing with you.
+// "Need a duet idea?": classic duets for two friends, and songs DJ MC will sing with you.
 export function DuetLink({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/duet"
       className={`flex items-center justify-center gap-2 w-full rounded-lg border border-pink-300/40 bg-pink-400/10 hover:bg-pink-400/20 py-3 font-semibold text-white no-underline transition ${className}`}
     >
-      🎶 Want to duet with DJ MC?
+      🎶 Need a duet idea?
     </Link>
   );
 }
