@@ -135,6 +135,11 @@ export default function Footer({
           {WEBSITE}
         </a>
       </div>
+      <p className="pt-1">
+        <a href="/privacy" className="text-white/40 underline-offset-2 hover:text-white/70 hover:underline">
+          Privacy
+        </a>
+      </p>
     </footer>
   );
 }

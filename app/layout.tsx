@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
@@ -76,6 +77,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {/* clips anything past the screen edges (the butterfly waiting off-screen) so phones never scroll sideways */}
         <div className="relative flex flex-1 flex-col overflow-x-clip">{children}</div>
+        <Analytics />
       </body>
     </html>
   );
