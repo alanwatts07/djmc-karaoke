@@ -24,3 +24,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* never scroll sideways: the butterfly waits just off the screen edge when it flies in or hides */
+html, body { overflow-x: clip; }
+body { position: relative; } /* so the butterfly is clipped by the body too */
