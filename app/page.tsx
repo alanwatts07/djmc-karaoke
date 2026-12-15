@@ -17,7 +17,7 @@ import { getFlyerStats } from "@/lib/flyer-stats";
 import SubmitButton from "./submit-button";
 import Footer, { VENMO } from "./footer";
 import TipOption from "./tip-option";
-import TopSongsLink, { FindSingerLink } from "./top-songs-link";
+import TopSongsLink, { DuetLink, FindSingerLink } from "./top-songs-link";
 import { Butterfly } from "./butterfly";
 import { fastPassNote, tipAmountFrom } from "@/lib/fast-pass";
 // import LiveReel from "./live-reel"; // reel temporarily hidden — restore with the block below
@@ -293,6 +293,7 @@ export default async function Home({
           })()}
 
           <TopSongsLink className="mb-3" />
+          <DuetLink className="mb-3" />
           <FindSingerLink className="mb-8" />
 
           {/* By the numbers — real, from archived nights */}
@@ -482,7 +483,8 @@ export default async function Home({
           <SubmitButton />
         </form>
 
-        <TopSongsLink className="mt-6" />
+        <DuetLink className="mt-6" />
+        <TopSongsLink className="mt-3" />
         <FindSingerLink className="mt-3" />
 
         <p className="text-center text-xs text-purple-300/70 mt-8">
