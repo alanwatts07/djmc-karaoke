@@ -7,9 +7,9 @@ export default function TopSongsLink({ className = "" }: { className?: string })
   return (
     <Link
       href="/top-songs"
-      className={`flex items-center justify-center gap-2 w-full rounded-lg border border-fuchsia-400/40 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 py-3 font-semibold text-white no-underline transition ${className}`}
+      className={`flex items-center justify-center gap-2 w-full rounded-lg px-4 text-center leading-snug border border-fuchsia-400/40 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 py-3 font-semibold text-white no-underline transition ${className}`}
     >
-      🔥 Stuck on a song? See the most requested
+      🔥 Most requested songs
     </Link>
   );
 }
@@ -19,7 +19,7 @@ export function FindSingerLink({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/singers"
-      className={`flex items-center justify-center gap-2 w-full rounded-lg border border-cyan-300/40 bg-cyan-400/10 hover:bg-cyan-400/20 py-3 font-semibold text-white no-underline transition ${className}`}
+      className={`flex items-center justify-center gap-2 w-full rounded-lg px-4 text-center leading-snug border border-cyan-300/40 bg-cyan-400/10 hover:bg-cyan-400/20 py-3 font-semibold text-white no-underline transition ${className}`}
     >
       🎤 Find your songs from past nights
     </Link>
@@ -31,7 +31,7 @@ export function DuetLink({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/duet"
-      className={`flex items-center justify-center gap-2 w-full rounded-lg border border-pink-300/40 bg-pink-400/10 hover:bg-pink-400/20 py-3 font-semibold text-white no-underline transition ${className}`}
+      className={`flex items-center justify-center gap-2 w-full rounded-lg px-4 text-center leading-snug border border-pink-300/40 bg-pink-400/10 hover:bg-pink-400/20 py-3 font-semibold text-white no-underline transition ${className}`}
     >
       🎶 Need a duet idea?
     </Link>

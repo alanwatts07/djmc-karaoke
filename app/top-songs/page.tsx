@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "The songs our crowd sings the most. Need an idea? Start here.",
 };
 
-const LIMIT = 40;
+const LIMIT = 75;
 
 export default async function TopSongsPage() {
   const { songs } = await computeStats();
