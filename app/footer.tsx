@@ -33,9 +33,20 @@ export default function Footer({
 }) {
   return (
     <footer className="w-full mt-10 pt-5 border-t border-white/10 text-center text-xs text-white/60 space-y-3">
-      <p>
-        Hosted by{" "}
-        <span className="font-semibold text-white/80">{DJ_NAME}</span>
+      <p className="flex items-center justify-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/dj-mc-host.webp"
+          alt={`${DJ_NAME} with the retro mic`}
+          width={44}
+          height={44}
+          loading="lazy"
+          className="size-11 rounded-full border border-fuchsia-300/40 object-cover shadow-[0_4px_16px_rgba(236,72,153,0.35)]"
+        />
+        <span>
+          Hosted by{" "}
+          <span className="font-semibold text-white/80">{DJ_NAME}</span>
+        </span>
       </p>
 
       <TipButton

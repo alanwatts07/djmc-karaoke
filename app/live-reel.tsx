@@ -27,8 +27,8 @@ export default function LiveReel() {
     >
       <video
         ref={ref}
-        src="/live-reel.mp4"
-        poster="/live-reel-poster.jpg"
+        src="/live-reel-poeme.mp4"
+        poster="/live-reel-poeme-poster.jpg"
         autoPlay
         muted
         loop
