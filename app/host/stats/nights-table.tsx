@@ -226,7 +226,13 @@ export default function NightsTable({
                       {isBiggest && <span className="ml-1">⭐</span>}
                     </td>
                     <td className="text-right px-3 py-2 text-zinc-400">
-                      {n.total_sung}
+                      <button
+                        onClick={() => setTipsOpenId(tipsOpen ? null : n.id)}
+                        className="rounded px-1 -mx-1 hover:bg-zinc-800 hover:text-white"
+                        title="See and fix this night's songs, or add one that got missed"
+                      >
+                        {n.total_sung} <span className="text-zinc-500 text-xs">{tipsOpen ? "▲" : "✎"}</span>
+                      </button>
                     </td>
                     <td className="text-right px-3 py-2 text-zinc-400">
                       {formatDuration(n.duration_seconds)}
@@ -243,7 +249,7 @@ export default function NightsTable({
                           <button
                             onClick={() => setTipsOpenId(tipsOpen ? null : n.id)}
                             className="text-right rounded px-1 -mx-1 hover:bg-zinc-800"
-                            title="Fix this night's tips, song by song"
+                            title="See and fix this night's songs and tips"
                           >
                             <div className={total ? "text-amber-400 font-medium" : "text-zinc-500"}>
                               {total ? `$${total}` : "—"} <span className="text-zinc-500 text-xs">{tipsOpen ? "▲" : "✎"}</span>
@@ -272,7 +278,18 @@ export default function NightsTable({
                   {tipsOpen && (
                     <tr className="bg-zinc-900/70">
                       <td colSpan={7} className="px-3 pb-3">
-                        <NightTips nightId={n.id} />
+                        <NightTips
+                          nightId={n.id}
+                          onTotals={(signups, sung) =>
+                            setNights((prev) =>
+                              prev.map((x) =>
+                                x.id === n.id
+                                  ? { ...x, total_signups: Math.max(0, x.total_signups + signups), total_sung: Math.max(0, x.total_sung + sung) }
+                                  : x,
+                              ),
+                            )
+                          }
+                        />
                       </td>
                     </tr>
                   )}

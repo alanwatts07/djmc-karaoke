@@ -66,7 +66,7 @@ function PastRow({
   mainName?: string;
   canAdd: boolean;
 }) {
-  const sung = song.status === "done";
+  const sung = song.status === "done" || song.status === "singing";
   return (
     <li
       className={[
@@ -418,7 +418,7 @@ export default function SongsView({
 
   const [showAllNights, setShowAllNights] = useState(false);
   const pastSongs = songs.filter((s) => s.night_id);
-  const pastSung = pastSongs.filter((s) => s.status === "done");
+  const pastSung = pastSongs.filter((s) => s.status === "done" || s.status === "singing");
   // Their go-to: the song they've actually sung most (only worth showing if it's more than once).
   const goTo = (() => {
     const counts = new Map<string, { song: string; n: number }>();
@@ -535,7 +535,7 @@ export default function SongsView({
 
             {visibleNights.map((n) => {
               const nightSongs = pastByNight.get(n.id) ?? [];
-              const sungCount = nightSongs.filter((x) => x.status === "done").length;
+              const sungCount = nightSongs.filter((x) => x.status === "done" || x.status === "singing").length;
               return (
                 <div key={n.id} className="mt-6">
                   <div className="flex items-baseline justify-between gap-3 mb-2">
