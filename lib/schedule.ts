@@ -96,6 +96,10 @@ const POSTPONED_DATES = new Map<string, string>([
     "2027-01-16",
     "Karaoke moves to Friday this week! Hell on Heels is back on The Nerve's stage Saturday night, no cover. Come sing Friday Jan 15 at 9 PM, then catch the band Saturday.",
   ],
+  [
+    "2027-02-06",
+    "No karaoke at The Nerve this Saturday — DJ MC is on vacation (Feb 4–8). Back Saturday Feb 13!",
+  ],
 ]);
 
 // One-off nights outside the weekly residencies. Times are Eastern wall-clock;
