@@ -228,6 +228,14 @@ export default async function Home({
                       <p className="mt-2 text-xs text-amber-100/90 leading-relaxed">
                         {e.note}
                       </p>
+                      {/nerve/i.test(e.venue) && (
+                        <a
+                          href="https://thenervehaverhill.com"
+                          className="mt-2 inline-block text-xs font-semibold text-fuchsia-300 underline underline-offset-2"
+                        >
+                          The Nerve&apos;s lineup, hours and parties →
+                        </a>
+                      )}
                     </details>
                   ) : (
                     <div
