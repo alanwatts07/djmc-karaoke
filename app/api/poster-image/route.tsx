@@ -62,7 +62,7 @@ export async function GET(req: Request) {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: ledger ? "space-evenly" : undefined,
+          ...(ledger ? { justifyContent: "space-around" } : {}),
           background: "radial-gradient(120% 70% at 50% 0%, #9d178f 0%, #46106e 40%, #0a0510 100%)",
           color: "white",
           fontFamily: "Inter",
