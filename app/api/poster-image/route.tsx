@@ -37,9 +37,7 @@ const FAVORITES = [
   "Mr. Brightside",
   "Livin' on a Prayer",
   "Friends in Low Places",
-  "Wonderwall",
   "Before He Cheats",
-  "Bohemian Rhapsody",
 ];
 
 const STEPS: [string, string][] = [
@@ -60,8 +58,8 @@ export async function GET(req: Request) {
   const venueLogo = venue ? await dataUri(venue.logo) : null;
   // The venue banner needs room: shrink the QR and tighten the gaps to keep it on one page.
   // Ledger (11 × 17) has room to spare: a bigger QR, roomier gaps and a strip of song ideas.
-  const qrSize = ledger ? 700 : venue ? 520 : 640;
-  const gap = ledger ? 44 : venue ? 28 : 36;
+  const qrSize = ledger ? 680 : venue ? 520 : 640;
+  const gap = ledger ? 30 : venue ? 28 : 36;
   const qr = `data:image/png;base64,${(await readFile(join(process.cwd(), QR_FILE))).toString("base64")}`;
   const font = (w: number) => readFile(join(process.cwd(), `app/api/poster-image/fonts/inter-latin-${w}-normal.woff`));
   const [w500, w700, w900] = await Promise.all([font(500), font(700), font(900)]);
@@ -191,9 +189,9 @@ export async function GET(req: Request) {
         </div>
 
         {ledger && (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: gap + 6 }}>
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 900, color: GOLD }}>Stuck on a song? Crowd favorites:</div>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 16, marginTop: 20, width: 1080 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: gap }}>
+            <div style={{ display: "flex", fontSize: 42, fontWeight: 900, color: GOLD }}>Stuck on a song? Crowd favorites:</div>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, marginTop: 16, width: 1100 }}>
               {FAVORITES.map((t) => (
                 <div
                   key={t}
