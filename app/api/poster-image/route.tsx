@@ -30,15 +30,8 @@ const VENUES: Record<string, { logo: string; when: string; where: string }> = {
   },
 };
 
-// Crowd favorites for the ledger poster, for anyone stuck on what to sing.
-const FAVORITES = [
-  "Don't Stop Believin'",
-  "Sweet Caroline",
-  "Mr. Brightside",
-  "Livin' on a Prayer",
-  "Friends in Low Places",
-  "Before He Cheats",
-];
+// The app's own song-help buttons, shown on the ledger poster for anyone stuck on what to sing.
+const HELP_BUTTONS = ["🔥 Most requested songs", "🎶 Need a duet idea?"];
 
 const STEPS: [string, string][] = [
   ["1", "Scan or type the address"],
@@ -190,18 +183,18 @@ export async function GET(req: Request) {
 
         {ledger && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: gap }}>
-            <div style={{ display: "flex", fontSize: 42, fontWeight: 900, color: GOLD }}>Stuck on a song? Crowd favorites:</div>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, marginTop: 16, width: 1100 }}>
-              {FAVORITES.map((t) => (
+            <div style={{ display: "flex", fontSize: 42, fontWeight: 900, color: GOLD }}>Stuck on a song? Tap these in the app:</div>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 24, marginTop: 18, width: 1100 }}>
+              {HELP_BUTTONS.map((t) => (
                 <div
                   key={t}
                   style={{
                     display: "flex",
-                    padding: "12px 26px",
-                    borderRadius: 999,
+                    padding: "18px 34px",
+                    borderRadius: 22,
                     border: "3px solid rgba(240,171,252,0.6)",
-                    background: "rgba(217,70,239,0.16)",
-                    fontSize: 32,
+                    background: "rgba(217,70,239,0.2)",
+                    fontSize: 38,
                     fontWeight: 700,
                   }}
                 >
