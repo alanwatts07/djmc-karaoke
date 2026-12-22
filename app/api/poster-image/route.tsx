@@ -30,6 +30,18 @@ const VENUES: Record<string, { logo: string; when: string; where: string }> = {
   },
 };
 
+// Crowd favorites for the ledger poster, for anyone stuck on what to sing.
+const FAVORITES = [
+  "Don't Stop Believin'",
+  "Sweet Caroline",
+  "Mr. Brightside",
+  "Livin' on a Prayer",
+  "Friends in Low Places",
+  "Wonderwall",
+  "Before He Cheats",
+  "Bohemian Rhapsody",
+];
+
 const STEPS: [string, string][] = [
   ["1", "Scan or type the address"],
   ["2", "Add your name and song"],
@@ -47,8 +59,9 @@ export async function GET(req: Request) {
   const builderMark = await dataUri("public/webbymatt-mark.svg", "image/svg+xml");
   const venueLogo = venue ? await dataUri(venue.logo) : null;
   // The venue banner needs room: shrink the QR and tighten the gaps to keep it on one page.
-  const qrSize = venue ? 520 : 640;
-  const gap = venue ? 28 : 36;
+  // Ledger (11 × 17) has room to spare: a bigger QR, roomier gaps and a strip of song ideas.
+  const qrSize = ledger ? 700 : venue ? 520 : 640;
+  const gap = ledger ? 44 : venue ? 28 : 36;
   const qr = `data:image/png;base64,${(await readFile(join(process.cwd(), QR_FILE))).toString("base64")}`;
   const font = (w: number) => readFile(join(process.cwd(), `app/api/poster-image/fonts/inter-latin-${w}-normal.woff`));
   const [w500, w700, w900] = await Promise.all([font(500), font(700), font(900)]);
@@ -62,7 +75,6 @@ export async function GET(req: Request) {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          ...(ledger ? { justifyContent: "space-around" } : {}),
           background: "radial-gradient(120% 70% at 50% 0%, #9d178f 0%, #46106e 40%, #0a0510 100%)",
           color: "white",
           fontFamily: "Inter",
@@ -177,6 +189,30 @@ export async function GET(req: Request) {
         <div style={{ display: "flex", marginTop: gap - 4, fontSize: 30, color: "rgba(255,255,255,0.8)" }}>
           ⚡ Want to go sooner? Tick the fast pass and add a tip.
         </div>
+
+        {ledger && (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: gap + 6 }}>
+            <div style={{ display: "flex", fontSize: 44, fontWeight: 900, color: GOLD }}>Stuck on a song? Crowd favorites:</div>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 16, marginTop: 20, width: 1080 }}>
+              {FAVORITES.map((t) => (
+                <div
+                  key={t}
+                  style={{
+                    display: "flex",
+                    padding: "12px 26px",
+                    borderRadius: 999,
+                    border: "3px solid rgba(240,171,252,0.6)",
+                    background: "rgba(217,70,239,0.16)",
+                    fontSize: 32,
+                    fontWeight: 700,
+                  }}
+                >
+                  {t}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div style={{ display: "flex", flex: 1 }} />
         {/* Builder pitch: the site footer's card, reworded as an ad, with the address in place of the button. */}
