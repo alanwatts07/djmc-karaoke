@@ -58,7 +58,7 @@ export async function GET(req: Request) {
   const venueLogo = venue ? await dataUri(venue.logo) : null;
   // The venue banner needs room: shrink the QR and tighten the gaps to keep it on one page.
   // Ledger (11 × 17) has room to spare: a bigger QR, roomier gaps and a strip of song ideas.
-  const qrSize = ledger ? 680 : venue ? 520 : 640;
+  const qrSize = ledger ? 650 : venue ? 520 : 640;
   const gap = ledger ? 30 : venue ? 28 : 36;
   const qr = `data:image/png;base64,${(await readFile(join(process.cwd(), QR_FILE))).toString("base64")}`;
   const font = (w: number) => readFile(join(process.cwd(), `app/api/poster-image/fonts/inter-latin-${w}-normal.woff`));
@@ -212,7 +212,7 @@ export async function GET(req: Request) {
           </div>
         )}
 
-        <div style={{ display: "flex", flex: 1 }} />
+        <div style={{ display: "flex", flex: 1, minHeight: ledger ? 28 : 0 }} />
         {/* Builder pitch: the site footer's card, reworded as an ad, with the address in place of the button. */}
         <div
           style={{
