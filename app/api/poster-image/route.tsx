@@ -6,12 +6,14 @@ import { join } from "node:path";
 // who can't or won't scan. Letter size portrait (8.5×11 at 150 dpi) so it prints cleanly.
 //   /api/poster-image             → any night
 //   /api/poster-image?venue=nerve → adds "Karaoke every Saturday" for leaving up at The Nerve
+//   &size=ledger                  → 11×17 shape (same layout, the extra height spread between the sections)
 export const dynamic = "force-dynamic";
 
 // The sign-up address. Typed by hand from across a bar, so keep it the short one.
 const SIGNUP = (process.env.NEXT_PUBLIC_SIGNUP_URL ?? "kara.mattcorwin.dev").replace(/^https?:\/\//, "");
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
 const SIZE = { width: 1275, height: 1650 };
+const LEDGER = { width: 1275, height: 1970 }; // 11 × 17 proportions
 const PINK = "#f0abfc";
 const GOLD = "#f5b642";
 
@@ -38,7 +40,9 @@ const dataUri = async (file: string, mime = "image/png") =>
   `data:${mime};base64,${(await readFile(join(process.cwd(), file))).toString("base64")}`;
 
 export async function GET(req: Request) {
-  const venue = VENUES[new URL(req.url).searchParams.get("venue") ?? ""];
+  const params = new URL(req.url).searchParams;
+  const venue = VENUES[params.get("venue") ?? ""];
+  const ledger = params.get("size") === "ledger";
   const logo = await dataUri("public/djmc-logo.png");
   const builderMark = await dataUri("public/webbymatt-mark.svg", "image/svg+xml");
   const venueLogo = venue ? await dataUri(venue.logo) : null;
@@ -58,6 +62,7 @@ export async function GET(req: Request) {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
+          justifyContent: ledger ? "space-evenly" : undefined,
           background: "radial-gradient(120% 70% at 50% 0%, #9d178f 0%, #46106e 40%, #0a0510 100%)",
           color: "white",
           fontFamily: "Inter",
@@ -213,7 +218,7 @@ export async function GET(req: Request) {
       </div>
     ),
     {
-      ...SIZE,
+      ...(ledger ? LEDGER : SIZE),
       fonts: [
         { name: "Inter", data: w500, weight: 500, style: "normal" },
         { name: "Inter", data: w700, weight: 700, style: "normal" },
