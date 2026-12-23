@@ -46,5 +46,9 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 /** True from a week before a Christmas-themed night until it's over (getUpcomingEvents keeps it ~6h past its start). */
 export function christmasSoon(now = new Date()): boolean {
+  // Keep the button up through Christmas Day (Eastern), whatever the schedule says.
+  const [m, d] = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric" })
+    .format(now).split("/").map(Number);
+  if (m === 12 && d >= 15 && d <= 25) return true;
   return getUpcomingEvents(10, now).some((e) => e.theme === "christmas" && e.start.getTime() - now.getTime() <= WEEK);
 }

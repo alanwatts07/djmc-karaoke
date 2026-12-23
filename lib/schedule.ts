@@ -136,6 +136,7 @@ const ONE_OFF_EVENTS: OneOff[] = [
   { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 11, day: 6, hh: 21, mm: 0, endLabel: "12:00 AM" },
   { venue: "Vault 77 Lounge", city: "Haverhill", y: 2026, mon: 11, day: 18, hh: 21, mm: 0, endLabel: "11:00 PM", flash: false, postponed: true, note: "Vault 77 karaoke is postponed — turnout's been low here. Come sing with us at The Nerve instead!" },
   { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 12, day: 19, hh: 21, mm: 0, endLabel: "12:00 AM", flash: false, title: "Christmas Karaoke", tagline: "Costumes & Christmas songs encouraged", theme: "christmas" },
+  { venue: "The Nerve", city: "Haverhill", y: 2026, mon: 12, day: 23, hh: 20, mm: 0, endLabel: "11:00 PM", flash: true, title: "Christmas Karaoke Round 2", theme: "christmas" },
   { venue: "The Nerve", city: "Haverhill", y: 2027, mon: 1, day: 15, hh: 21, mm: 0, endLabel: "12:00 AM", tagline: "Moved up a night: Hell on Heels plays Saturday" },
 ];
 
