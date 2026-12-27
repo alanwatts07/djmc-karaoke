@@ -46,7 +46,10 @@ export async function GET(req: Request) {
   // ?i=N selects which upcoming show (0 = next up, default). The headline shows
   // "TONIGHT" only when that show is today — otherwise its date.
   const i = Math.max(0, parseInt(searchParams.get("i") ?? "0", 10) || 0);
-  const upcoming = getUpcomingEvents(i + 1);
+  // ?at=ISO renders the card as if it were that moment (for scheduling ahead).
+  const atParam = searchParams.get("at");
+  const now = atParam && !isNaN(Date.parse(atParam)) ? new Date(atParam) : new Date();
+  const upcoming = getUpcomingEvents(i + 1, now);
   const event = upcoming[i] ?? upcoming[upcoming.length - 1];
 
   // No upcoming show on the books — render a graceful fallback card.
@@ -85,7 +88,7 @@ export async function GET(req: Request) {
 
   const kind = KIND_META[event.kind];
   const postponed = !!event.postponed;
-  const dateLabel = formatEventDate(event.start); // "Tonight" when it's today
+  const dateLabel = formatEventDate(event.start, now); // "Tonight" when it's today
   const isTonight = dateLabel === "Tonight";
   const headline = isTonight ? "TONIGHT" : dateLabel.toUpperCase();
   const POSTPONED_ACCENT = "#fbbf24";

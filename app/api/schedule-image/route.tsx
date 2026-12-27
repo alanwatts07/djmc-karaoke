@@ -21,8 +21,11 @@ const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
 const SITE = SITE_HOST;
 const SIZE = { width: 1080, height: 1080 };
 
-export async function GET() {
-  const events = getUpcomingEvents(4);
+export async function GET(req: Request) {
+  // ?at=ISO renders the card as if it were that moment (for scheduling ahead).
+  const atParam = new URL(req.url).searchParams.get("at");
+  const now = atParam && !isNaN(Date.parse(atParam)) ? new Date(atParam) : new Date();
+  const events = getUpcomingEvents(4, now);
   const logo = await readFile(join(process.cwd(), "public/djmc-logo.png"));
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
@@ -101,7 +104,7 @@ export async function GET() {
                       textDecoration: e.postponed ? "line-through" : "none",
                     }}
                   >
-                    {formatEventDate(e.start)}
+                    {formatEventDate(e.start, now)}
                   </span>
                   <span
                     style={{
