@@ -8,6 +8,12 @@
       "shows": []
     },
     {
+      "when": "2026-12-31T18:00",
+      "type": "reel",
+      "what": "Dec 23 stage clip, 'Saturdays at The Nerve'",
+      "shows": []
+    },
+    {
       "when": "2027-01-01T18:00",
       "type": "feed",
       "what": "Karaoke app intro",
