@@ -23,9 +23,12 @@ const SIZE = { width: 1080, height: 1080 };
 
 export async function GET(req: Request) {
   // ?at=ISO renders the card as if it were that moment (for scheduling ahead).
-  const atParam = new URL(req.url).searchParams.get("at");
+  const sp = new URL(req.url).searchParams;
+  const atParam = sp.get("at");
+  // ?n=1..6 how many shows to list (default 4).
+  const n = Math.min(6, Math.max(1, parseInt(sp.get("n") ?? "4", 10) || 4));
   const now = atParam && !isNaN(Date.parse(atParam)) ? new Date(atParam) : new Date();
-  const events = getUpcomingEvents(4, now);
+  const events = getUpcomingEvents(n, now);
   const logo = await readFile(join(process.cwd(), "public/djmc-logo.png"));
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
