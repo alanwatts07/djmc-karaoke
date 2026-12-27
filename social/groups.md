@@ -11,3 +11,6 @@
 | Karaoke in Massachusetts and R.I. | 1.2K | 7/day | Fall River/Tiverton area | skip, too far |
 
 Rotate the video each week (never the same clip twice in a row) + the live schedule card (kara.mattcorwin.dev/api/schedule-image).
+
+## Posted
+- 2026-12-27: schedule card (Jan 2, Jan 9, Jan 16 moved) + Dec 23 video, posted to New England Karaoke Community, Karaoke Shows in NH & No. MA, KARAOKE SQUAD of New England. Caption links thenervehaverhill.com/#calendar and kara.mattcorwin.dev. Next: a different video each week.

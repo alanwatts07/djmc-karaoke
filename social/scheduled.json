@@ -42,14 +42,6 @@
       ]
     },
     {
-      "when": "2027-01-15T10:00",
-      "type": "story",
-      "what": "Tonight card (Friday pop-up)",
-      "shows": [
-        "2027-01-15"
-      ]
-    },
-    {
       "when": "2027-01-23T10:00",
       "type": "story",
       "what": "Tonight card",
