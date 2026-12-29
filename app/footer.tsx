@@ -17,7 +17,7 @@ const BOOKING_URL =
 const DJ_NAME = process.env.NEXT_PUBLIC_DJ_NAME ?? "DJ MC";
 // Where the "built by" credit at the very bottom points.
 const BUILDER_URL =
-  process.env.NEXT_PUBLIC_BUILDER_URL ?? "https://webbymatt.com/work#tools";
+  process.env.NEXT_PUBLIC_BUILDER_URL ?? "https://webbymatt.com";
 // Optional Spotify artist link. Shown under the tip button so open-mic crowds
 // scanning the QR can find DJ MC's music. Hidden entirely when unset.
 const SPOTIFY_URL = process.env.NEXT_PUBLIC_SPOTIFY_URL;
